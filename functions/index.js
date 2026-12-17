@@ -29,12 +29,24 @@ const STRIPE_WEBHOOK_SECRET = defineSecret("STRIPE_WEBHOOK_SECRET");
 //   pharmqbank -> Firestore pharmqbank_entitlements/{uid} (PharmacyQBank, pharmacyqbank.com)
 //                 per-bank passes: one doc per user, one nested field per bank
 const PRICES = {
+  // 药考题铺 (pharmdigit.com/yaokao/): 药学专业知识（二）, 12 months
+  "price_1Umx7PRpvhB9DoxSLLLMdD5P": { app: "yaokao", bank: "y2", planType: "annual" },
+  // 药学专业知识（一）, 12 months
+  "price_1UnPwbRpvhB9DoxSupNqMbQ4": { app: "yaokao", bank: "y1", planType: "annual" },
+  // 药事管理与法规, 12 months
+  "price_1UnR16RpvhB9DoxS6emhVYFH": { app: "yaokao", bank: "fg", planType: "annual" },
+  // 药学综合知识与技能, 12 months
+  "price_1UnRDPRpvhB9DoxS0RpwXtvq": { app: "yaokao", bank: "zh", planType: "annual" },
+  // 四科全套, 12 months
+  "price_1UnRNvRpvhB9DoxSdglglBwd": { app: "yaokao", bank: "all", planType: "annual" },
   // PharmDosage Q-Bank (unchanged)
   "price_1UO8biRpvhB9DoxSXlzJDynA": { app: "qbank", planType: "semester" },
   "price_1UO8c7RpvhB9DoxSkXL2gKFP": { app: "qbank", planType: "lifetime" },
   // PharmCalculation
   "price_1UQD4fRpvhB9DoxSCImf37ZJ": { app: "pharmcalc", planType: "semester" },
   "price_1UQD50RpvhB9DoxSub7bPaWY": { app: "pharmcalc", planType: "lifetime" },
+  "price_1UngvjRpvhB9DoxSuajXpsaV": { app: "pharmcalc", planType: "semester" },
+  "price_1UngwsRpvhB9DoxSOPHs0jPh": { app: "pharmcalc", planType: "lifetime" },
   // PharmPK
   "price_1UQD5NRpvhB9DoxStncvt7Bd": { app: "pharmpk", planType: "semester" },
   "price_1UQD5fRpvhB9DoxStv3S00pY": { app: "pharmpk", planType: "lifetime" },
@@ -50,6 +62,9 @@ const PRICES = {
   // PharmCrush (top300medications.com)
   "price_1UUvQGRpvhB9DoxSYlaYrZs9": { app: "pharmcrush", planType: "semester" },
   "price_1UUvQqRpvhB9DoxSxuBaTJmO": { app: "pharmcrush", planType: "lifetime" },
+  "price_1UngGfRpvhB9DoxStoSbZW4a": { app: "pharmcrush", planType: "semester" },
+  "price_1UngHPRpvhB9DoxSqi3VhD64": { app: "pharmcrush", planType: "annual" },
+  "price_1UngJARpvhB9DoxSwu3AfCvj": { app: "pharmcrush", planType: "lifetime" },
   // PharmBiochem
   "price_1UaMe4RpvhB9DoxSmaZJfO1s": { app: "pharmbiochem", planType: "semester" },
   "price_1UaMfZRpvhB9DoxSxaA5J3x1": { app: "pharmbiochem", planType: "lifetime" },
@@ -75,6 +90,13 @@ const PRICES = {
 };
 
 const APPS = {
+  yaokao: {
+    collection: "yaokao_entitlements",
+    betaField: "all",
+    successUrl:
+      "https://www.yaokao.org/?yk_checkout=success&session_id={CHECKOUT_SESSION_ID}",
+    cancelUrl: "https://www.yaokao.org/?yk_checkout=cancel",
+  },
   qbank: {
     collection: "entitlements",
     successUrl:
@@ -130,9 +152,6 @@ const APPS = {
   },
   pharmqbank: {
     collection: "pharmqbank_entitlements",
-    // Beta codes grant the all-access bank rather than a top-level pass,
-    // because this app stores one nested field per bank.
-    betaField: "all",
     successUrl:
       "https://www.pharmacyqbank.com/?qb_checkout=success&session_id={CHECKOUT_SESSION_ID}",
     cancelUrl: "https://www.pharmacyqbank.com/?qb_checkout=cancel",
@@ -140,6 +159,8 @@ const APPS = {
 };
 
 const ALLOWED_ORIGINS = [
+  "https://www.yaokao.org",
+  "https://yaokao.org",
   "https://www.pharmdigit.com",
   "https://pharmdigit.com",
   "https://www.top300medications.com",
@@ -371,12 +392,12 @@ exports.stripeWebhook = onRequest(
                 ? currentExpiry
                 : now;
 
-            const expiresAt = addCalendarMonths(baseDate, 6);
+            const expiresAt = addCalendarMonths(baseDate, product.app === "pharmcrush" && planType === "annual" ? 12 : 6);
 
             transaction.set(
               entitlementRef,
               {
-                planType: "semester",
+                planType: product.app === "pharmcrush" && planType === "annual" ? "annual" : "semester",
                 expiresAt: Timestamp.fromDate(expiresAt),
                 updatedAt: FieldValue.serverTimestamp(),
               },
@@ -402,9 +423,7 @@ exports.stripeWebhook = onRequest(
 // Beta codes
 // Firestore: beta_codes/{CODE}
 //   active: true|false              switch a code on or off
-//   appIds: ["qbank","pharmCalculation","PharmBiochem","PharmAction",
-//            "PharmActionAdvanced","PharmPK","PharmTherapy","PharmRx",
-//            "PharmCrush","PharmacyQBank"]    apps it unlocks
+//   appIds: ["qbank","pharmCalculation","PharmPK","PharmTherapy","PharmRx"]   apps it unlocks
 //   durationDays: 60                 length of beta access from the day it is redeemed
 //   redeemedCount: 0                 updated by this function
 //   maxRedemptions: 50  (optional)   total accounts that may redeem it
@@ -414,6 +433,7 @@ exports.stripeWebhook = onRequest(
 // except where the account already has an active paid pass (left unchanged).
 // ---------------------------------------------------------------------------
 const APP_ALIASES = {
+  yaokao: "yaokao",
   qbank: "qbank", pharmdosage: "qbank", dosage: "qbank",
   pharmcalculation: "pharmcalc", pharmcalc: "pharmcalc",
   pharmpk: "pharmpk",
@@ -425,8 +445,6 @@ const APP_ALIASES = {
   biochemistry: "pharmbiochem",
   pharmactionadvanced: "pharmactionadv", pharmactionadv: "pharmactionadv",
   actionadvanced: "pharmactionadv", advanced: "pharmactionadv",
-  pharmcrush: "pharmcrush", crush: "pharmcrush",
-  pharmacyqbank: "pharmqbank", pharmqbank: "pharmqbank",
 };
 
 class BetaError extends Error {
@@ -516,29 +534,25 @@ exports.redeemBetaCode = onRequest(
         const kept = [];
         docs.forEach((d, i) => {
           const e = d.exists ? d.data() : {};
-          // Most apps keep the pass at the top level; the Q-Bank keeps one
-          // nested field per bank, so its beta grant goes under betaField.
-          const field = APPS[apps[i]].betaField;
-          const cur = field ? e[field] || {} : e;
-          const exp = toDate(cur.expiresAt);
+          const exp = toDate(e.expiresAt);
           const paidActive =
-            cur.planType === "lifetime" ||
-            ((cur.planType === "semester" || cur.planType === "annual") &&
-              exp &&
-              exp > now);
-          const longerBeta =
-            cur.planType === "beta" && exp && exp >= expiresAt;
+            e.planType === "lifetime" ||
+            (e.planType === "semester" && exp && exp > now);
+          const longerBeta = e.planType === "beta" && exp && exp >= expiresAt;
           if (paidActive || longerBeta) {
             kept.push(apps[i]);
             return;
           }
-          const grant = {
-            planType: "beta",
-            expiresAt: Timestamp.fromDate(expiresAt),
-            betaCode: code,
-            updatedAt: FieldValue.serverTimestamp(),
-          };
-          tx.set(refs[i], field ? { [field]: grant } : grant, { merge: true });
+          tx.set(
+            refs[i],
+            {
+              planType: "beta",
+              expiresAt: Timestamp.fromDate(expiresAt),
+              betaCode: code,
+              updatedAt: FieldValue.serverTimestamp(),
+            },
+            { merge: true }
+          );
           granted.push(apps[i]);
         });
 
@@ -574,3 +588,11 @@ exports.redeemBetaCode = onRequest(
 // rk key fix 2026-10-23
 // rk fix 2
 // rk fix 2
+
+// 药考题铺: paid question bank (yaokao.js + yaokao-bank.json)
+exports.yaokaoBank = require("./yaokao")({
+  onRequest,
+  getAuth,
+  db,
+  cors: ALLOWED_ORIGINS,
+});
