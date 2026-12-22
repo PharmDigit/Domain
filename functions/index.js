@@ -91,6 +91,14 @@ const PRICES = {
   "price_1UWLdNRpvhB9DoxSO03Gs2Tb": { app: "pharmqbank", bank: "rx", planType: "annual" },
   "price_1UWLeuRpvhB9DoxS12f7XRyM": { app: "pharmqbank", bank: "all", planType: "semester" },
   "price_1UWLfrRpvhB9DoxSmWmrrPc2": { app: "pharmqbank", bank: "all", planType: "annual" },
+  "price_1UpXB8RpvhB9DoxS71NfF9f1": { app: "pharmqbank", bank: "biochem", planType: "semester" },
+  "price_1UpXBjRpvhB9DoxSO69LG6vL": { app: "pharmqbank", bank: "biochem", planType: "annual" },
+  "price_1UpXCGRpvhB9DoxSA8POXMZ6": { app: "pharmqbank", bank: "actionadv", planType: "semester" },
+  "price_1UpXCkRpvhB9DoxSPooybePb": { app: "pharmqbank", bank: "actionadv", planType: "annual" },
+  "price_1UpXDuRpvhB9DoxSblra7WRf": { app: "pharmqbank", bank: "law", planType: "semester" },
+  "price_1UpXEORpvhB9DoxSLgDzBhUS": { app: "pharmqbank", bank: "law", planType: "annual" },
+  "price_1UpXGyRpvhB9DoxSAn4oylg4": { app: "pharmqbank", bank: "all", planType: "semester" },
+  "price_1UpXI2RpvhB9DoxS7z0W7yXR": { app: "pharmqbank", bank: "all", planType: "annual" },
 };
 
 const APPS = {
