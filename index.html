@@ -250,6 +250,21 @@ ul, ol { list-style: none; }
 @media(max-width:375px){.pd-game{margin-left:6px}.pd-game .pd-game-title{max-width:60px;font-size:10.5px}}
 @media(max-width:340px){.pd-game .pd-game-title{display:none}.pd-game{padding:3px}}
 @media(prefers-reduced-motion:reduce){.pd-game,.pd-game img,.pd-game .pd-game-badge{animation:none}}
+
+/* ── PharmacyQBank link next to the PharmCrush badge ── */
+.pd-game{margin-right:0!important}
+.pd-qbank{display:inline-flex;align-items:center;gap:9px;margin:0 auto 0 14px;padding:4px 14px 4px 4px;border-radius:999px;text-decoration:none;white-space:nowrap;
+  background:linear-gradient(120deg,#e3f6f3,#e8f0fd);border:1.5px solid #5bb8ad;box-shadow:0 2px 8px rgba(13,75,87,.12);transition:transform .2s}
+.pd-qbank:hover{transform:translateY(-1px) scale(1.03)}
+.pd-qbank img{width:34px;height:34px;border-radius:9px;display:block}
+.pd-qbank .pd-qbank-txt{display:flex;flex-direction:column;line-height:1.15}
+.pd-qbank .pd-qbank-title{font:800 14px/1.1 var(--font-sans);color:#0d4b57;letter-spacing:-.01em}
+.pd-qbank .pd-qbank-sub{font:600 11.5px/1.2 var(--font-sans);color:#475569}
+@media(max-width:1115px){.pd-qbank{margin-left:8px;padding:3px 10px 3px 3px;gap:6px}.pd-qbank img{width:30px;height:30px}.pd-qbank .pd-qbank-sub{display:none}.pd-qbank .pd-qbank-title{font-size:12px}}
+@media(max-width:975px){.pd-qbank .pd-qbank-txt{display:none}.pd-qbank{padding:3px}}
+@media(min-width:769px) and (max-width:870px){.nav-links{gap:0}.nav-links a{font-size:13px;padding:6px 7px}.nav-links .nav-cta{padding:8px 11px!important}}
+@media(max-width:430px){.pd-qbank{display:none}.pd-game{margin-right:auto!important}}
+@media(prefers-reduced-motion:reduce){.pd-qbank{transition:none}}
 .nav-mobile .nav-cta { margin-top: 8px; text-align: center; background: var(--teal) !important; color: white !important; }
 
 /* ════════════════════════════════════════
@@ -1257,6 +1272,10 @@ footer { background: var(--gray-900); color: rgba(255,255,255,.5); padding: 56px
       <span class="pd-game-txt"><span class="pd-game-title">Top 300 Drugs Game</span><span class="pd-game-sub">PharmCrush · free to play ▸</span></span>
       <span class="pd-game-badge">NEW</span>
     </a>
+    <a class="pd-qbank" href="https://www.pharmacyqbank.com/" target="_blank" rel="noopener" aria-label="PharmacyQBank: pharmacy question banks. Opens pharmacyqbank.com" title="PharmacyQBank: 8,500+ practice questions in nine question banks. Free to start.">
+      <img src="/images/pharmacyqbank-icon.svg" alt="" width="34" height="34">
+      <span class="pd-qbank-txt"><span class="pd-qbank-title">PharmacyQBank</span><span class="pd-qbank-sub">8,500+ questions ▸</span></span>
+    </a>
     <div class="nav-links">
       <a href="/" onclick="navigate('home');return false;" data-page="home">Home</a>
       <a href="/our-story/" onclick="navigate('story');return false;" data-page="story">Our Story</a>
@@ -1277,6 +1296,7 @@ footer { background: var(--gray-900); color: rgba(255,255,255,.5); padding: 56px
   <a href="/our-story/" onclick="navigate('story');closeMobile();return false;">Our Story</a>
   <a href="/what-we-do/" onclick="navigate('whatwedo');closeMobile();return false;">What We Do</a>
   <a href="/products/" onclick="navigate('products');closeMobile();return false;">Products</a>
+  <a href="https://www.pharmacyqbank.com/" target="_blank" rel="noopener">PharmacyQBank question banks ↗</a>
   <a href="/contact/" onclick="navigate('contact');closeMobile();return false;" class="nav-cta">Contact Us</a>
 </div>
 
