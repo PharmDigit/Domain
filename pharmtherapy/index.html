@@ -18314,7 +18314,7 @@ window.PDX = window.PDX || (function () {
     var acts = [];
     var paid = o.state === 'active' && (o.plan === 'semester' || o.plan === 'lifetime');
     if (!(o.state === 'active' && o.plan === 'lifetime') && o.onPlans) acts.push({ label: o.state === 'active' ? (o.plan === 'beta' ? 'View plans' : 'Extend or upgrade') : (o.state === 'expired' && o.plan !== 'beta') ? 'Renew a pass' : 'View plans', primary: true, onClick: function () { close(); o.onPlans(); } });
-    if (!paid && o.state !== 'active' && o.onBeta) acts.push({ label: 'Redeem a beta code', onClick: function () { close(); o.onBeta(); } });
+    if (!paid && o.onBeta) acts.push({ label: 'Redeem a beta code', onClick: function () { close(); o.onBeta(); } });
     if (o.onRefresh && (o.state === 'error' || o.state === 'checking')) acts.push({ label: 'Check my pass again', ghost: true, onClick: function () { o.onRefresh(); } });
     acts.push({ label: 'Sign out', id: 'pdx-signout', onClick: function () { close(); o.onSignOut(); } });
     openAccount({ title: 'Your account', email: o.email, status: o.status, actions: acts,
@@ -18644,7 +18644,7 @@ const PTX = (function () {
       ${statusLine()}
       ${planCards(sel)}
       <p class="small muted"><b>Free without a pass:</b> ${esc(freeNames())}, including their study guides, questions and clinical cases; the study plan; the User Manual; and performance tracking.</p>
-      ${premium() ? '' : '<p class="small" style="text-align:center"><button class="linkbtn" type="button" data-pt-beta>Have a beta code? Redeem it</button></p>'}
+      ${premium() && ent.plan !== 'beta' ? '' : '<p class="small" style="text-align:center"><button class="linkbtn" type="button" data-pt-beta>Have a beta code? Redeem it</button></p>'}
       <p class="small muted">${user ? `Signed in as <b>${esc(user.email || 'your account')}</b>.` : 'No account is needed to compare plans. When you choose one, you will create an account or sign in, then go straight to secure checkout.'} Before checkout you will review and accept the PharmTherapy disclaimer, <a href="#" data-legal-go="terms">Terms of Use</a> and <a href="#" data-legal-go="privacy">Privacy Policy</a>.</p>
       <p class="small muted">Payments are processed securely by Stripe; PharmDigit never sees your card number. A PharmTherapy pass does not unlock other PharmDigit apps. ${TEST ? '<b>Test mode:</b> checkout is simulated and no card is charged.' : ''}</p>`,
     b => {

@@ -857,7 +857,7 @@ window.PDX = window.PDX || (function () {
     var acts = [];
     var paid = o.state === 'active' && (o.plan === 'semester' || o.plan === 'lifetime');
     if (!(o.state === 'active' && o.plan === 'lifetime') && o.onPlans) acts.push({ label: o.state === 'active' ? (o.plan === 'beta' ? 'View plans' : 'Extend or upgrade') : (o.state === 'expired' && o.plan !== 'beta') ? 'Renew a pass' : 'View plans', primary: true, onClick: function () { close(); o.onPlans(); } });
-    if (!paid && o.state !== 'active' && o.onBeta) acts.push({ label: 'Redeem a beta code', onClick: function () { close(); o.onBeta(); } });
+    if (!paid && o.onBeta) acts.push({ label: 'Redeem a beta code', onClick: function () { close(); o.onBeta(); } });
     if (o.onRefresh && (o.state === 'error' || o.state === 'checking')) acts.push({ label: 'Check my pass again', ghost: true, onClick: function () { o.onRefresh(); } });
     acts.push({ label: 'Sign out', id: 'pdx-signout', onClick: function () { close(); o.onSignOut(); } });
     openAccount({ title: 'Your account', email: o.email, status: o.status, actions: acts,
@@ -1963,7 +1963,7 @@ function viewPlans() {
       feat(common.concat(pl.months ? ['One payment, no automatic renewal', 'Renew or upgrade any time'] : ['Never expires', 'Future updates and new questions included'])) +
       (lb ? '<button class="btn' + (best ? '' : ' ghost') + ' big" data-act="buy" data-plan="' + pl.id + '">' + lb + '</button>' : '<button class="btn ghost big" disabled>Your current plan</button>') + '</div>';
   }).join('');
-  const beta = p.state === 'active' ? '' : '<p class="small" style="text-align:center;margin:.2rem 0 1rem"><button class="linkbtn" data-act="beta">Have a beta code? Redeem it</button></p>';
+  const beta = p.state === 'active' && p.plan !== 'beta' ? '' : '<p class="small" style="text-align:center;margin:.2rem 0 1rem"><button class="linkbtn" data-act="beta">Have a beta code? Redeem it</button></p>';
   const free = '<div class="card flat freebox"><h3>Always free</h3><p class="muted small" style="margin:0">The first ' + Access.limit() + ' questions (no account needed), every lesson, all flashcards, the formula sheet and the user manual.</p></div>';
   const signin = Access.user ? '<p class="small muted">Signed in as <strong>' + esc(Access.user.email) + '</strong>.</p>' : '<p class="small muted">No account is needed to compare plans. When you choose one, you will create an account or sign in, then go straight to secure checkout. Already have an account? <button class="linkbtn" data-act="getstarted">Sign in</button></p>';
   const paid = /\/plans\/paid$/.test(location.hash) && !Access.hasPass();

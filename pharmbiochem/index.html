@@ -7269,6 +7269,7 @@ const PB_CONFIG = {
   // PharmAction Advanced use). The server resolves the price, so these IDs must also appear in
   // the createCheckoutSession PRICES map, mapped to app 'pharmbiochem'.
   checkoutEndpoint: 'https://createcheckoutsession-py7rz4z5bq-uc.a.run.app',
+  betaEndpoint: 'https://us-central1-pharmdosage.cloudfunctions.net/redeemBetaCode',
   prices: { semester: 'price_1UaMe4RpvhB9DoxSmaZJfO1s', lifetime: 'price_1UaMfZRpvhB9DoxSxaA5J3x1' },
   entitlementCollection: 'pharmbiochem_entitlements',
   testMode: false,                  // false = real Firebase sign-in and Stripe checkout. Set true to simulate everything offline.
@@ -7308,15 +7309,17 @@ const PBX = (function () {
     for (const p of v) { exp = addMonths(exp && exp > p.createdAt ? exp : p.createdAt, 6); if (first == null) first = p.createdAt; }
     return { status: 'active', plan: 'semester', expiresAt: exp, purchasedAt: first };
   }
-  const hasAccess = (e, now) => !!e && e.status === 'active' && (e.plan === 'lifetime' || (e.plan === 'semester' && typeof e.expiresAt === 'number' && e.expiresAt > now));
+  const hasAccess = (e, now) => !!e && e.status === 'active' && (e.plan === 'lifetime' || ((e.plan === 'semester' || e.plan === 'beta') && typeof e.expiresAt === 'number' && e.expiresAt > now));
 
   // ---- state ----
-  let user = null, ent = null, ready = false, unwatch = null, backend = null, pendingPlan = null, consent = false, lastPremium = null;
+  let user = null, ent = null, ready = false, unwatch = null, backend = null, pendingPlan = null, pendingCode = null, consent = false, lastPremium = null;
   const CACHE = 'pharmbiochem_ent_cache';
   const cacheGet = uid => { try { const c = JSON.parse(localStorage.getItem(CACHE) || 'null'); return c && c.uid === uid ? c.ent : null; } catch (e) { return null; } };
   const cacheSet = (uid, e) => { try { e ? localStorage.setItem(CACHE, JSON.stringify({ uid, ent: e })) : localStorage.removeItem(CACHE); } catch (x) {} };
   const premium = () => hasAccess(ent, Date.now());
-  const expired = () => !!ent && ent.status === 'active' && ent.plan === 'semester' && !premium();
+  const isBeta = () => !!ent && ent.plan === 'beta';
+  const expired = () => !!ent && ent.status === 'active' && (ent.plan === 'semester' || isBeta()) && !premium();
+  const endedText = () => isBeta() ? 'beta access ended' : 'Semester Pass expired';
   const entKey = () => JSON.stringify([ent && ent.status, ent && ent.plan, ent && ent.expiresAt]);
   const daysLeft = () => ent && ent.expiresAt ? Math.max(0, Math.ceil((ent.expiresAt - Date.now()) / 864e5)) : null;
   const open = t => DEV || premium() || PB_CONFIG.freeTopics.includes(t);
@@ -7378,7 +7381,16 @@ const PBX = (function () {
     },
     // The shared stripeWebhook activates the pass, so there is nothing to call here; the
     // Firestore listener in watch() picks the change up. Resolving lets handleReturn poll.
-    async verify() { return { ok: true, via: 'webhook' }; }
+    async verify() { return { ok: true, via: 'webhook' }; },
+    // Beta codes are checked and activated by the shared redeemBetaCode function.
+    async redeemBeta(code) {
+      const token = await this.auth.currentUser.getIdToken(); let r, body = {};
+      try { r = await fetch(PB_CONFIG.betaEndpoint, { method: 'POST', headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + token }, body: JSON.stringify({ code }) }); }
+      catch (e) { throw Object.assign(new Error('Could not reach the beta code service. Check your connection and try again.'), { code: 'unavailable' }); }
+      try { body = await r.json(); } catch (e) {}
+      if (!r.ok) throw Object.assign(new Error(body.error || 'Unable to redeem the code right now. Please try again.'), { code: 'beta-failed' });
+      return body;
+    }
   };
 
   // ---- Simulated backend (TEST MODE) ----
@@ -7413,7 +7425,12 @@ const PBX = (function () {
     async google() { const email = 'google.test.user@example.com', d = sv(); if (!d.users[email]) { d.users[email] = { uid: 'test_google', hash: '-' }; svSave(d); } this.setSession({ uid: d.users[email].uid, email }); },
     async reset(email) { if (!/^\S+@\S+\.\S+$/.test((email || '').trim())) throw err('auth/invalid-email'); },
     async signOut() { this.setSession(null); },
-    entFor(uid) { return computeEntitlement((sv().purchases[uid] || [])); },
+    entFor(uid) { const d = sv(), e = computeEntitlement((d.purchases[uid] || [])), b = (d.beta || {})[uid]; return b && !hasAccess(e, Date.now()) ? { status: 'active', plan: 'beta', expiresAt: b, purchasedAt: null } : e; },
+    async redeemBeta(code) {
+      const s = this.session(); if (!s) throw err('unauthenticated', 'Please sign in to redeem a beta code.');
+      if (/BAD/.test(code)) throw new Error('This beta code is not valid.');
+      const d = sv(); d.beta = d.beta || {}; const exp = Date.now() + 60 * 864e5; d.beta[s.uid] = Math.max(d.beta[s.uid] || 0, exp); svSave(d); this.emit(); return { ok: true, expiresAt: d.beta[s.uid] };
+    },
     emit() { this.listeners.forEach(f => f()); },
     watch(uid, cb) { const f = () => cb(this.entFor(uid)); this.listeners.add(f); setTimeout(f, 0); return () => this.listeners.delete(f); },
     async checkout(plan) {
@@ -7492,6 +7509,7 @@ const PBX = (function () {
       ${statusLine()}
       ${planCards(sel)}
       ${freeList()}
+      ${premium() && !isBeta() ? '' : '<p class="small" style="text-align:center"><button class="btn sm ghost" type="button" data-pt-beta>Have a beta code? Redeem it</button></p>'}
       <label class="pt-consent"><input type="checkbox" id="pt-consent" ${consent ? 'checked' : ''}> <span>I understand PharmBiochem is an educational tool and not treatment guidance, and I agree to the <a href="#" data-legal-go="terms">Terms of Use</a> and <a href="#" data-legal-go="privacy">Privacy Policy</a>.</span></label>
       <p class="err" id="pt-err" role="alert"></p>
       <p class="small muted">Payments are processed securely by Stripe; PharmDigit never sees your card number. A PharmBiochem pass does not unlock other PharmDigit apps. ${TEST ? '<b>Test mode:</b> checkout is simulated and no card is charged.' : ''}</p>`,
@@ -7499,12 +7517,14 @@ const PBX = (function () {
       $('#pt-consent', b).onchange = e => { consent = e.target.checked; $('#pt-err', b).textContent = ''; };
       $$('[data-legal-go]', b).forEach(a => a.onclick = e => { e.preventDefault(); closeModal(); window.PB_APP && PB_APP.nav('guide', { sec: a.dataset.legalGo }); });
       $$('[data-buy]', b).forEach(btn => btn.onclick = () => buy(btn.dataset.buy, b));
+      bind(b);
     }, { wide: true });
   }
   function statusLine() {
     if (premium() && ent.plan === 'lifetime') return `<div class="fb ok"><span class="ttl">You have a Lifetime Pass.</span><span>Full access with no expiration.</span></div>`;
+    if (premium() && isBeta()) return `<div class="fb ok"><span class="ttl">Beta access until ${fmtDate(ent.expiresAt)} (${daysLeft()} days left).</span><span>If you buy a Semester Pass now, its 6 months start when beta access ends.</span></div>`;
     if (premium()) return `<div class="fb ok"><span class="ttl">Semester Pass active until ${fmtDate(ent.expiresAt)} (${daysLeft()} days left).</span><span>Extending adds 6 months to your current end date. Upgrading to Lifetime removes the expiration.</span></div>`;
-    if (expired()) return `<div class="fb bad"><span class="ttl">Your Semester Pass expired on ${fmtDate(ent.expiresAt)}.</span><span>Renew to unlock all topics again.</span></div>`;
+    if (expired()) return `<div class="fb bad"><span class="ttl">Your ${endedText()} on ${fmtDate(ent.expiresAt)}.</span><span>${isBeta() ? 'Choose a pass' : 'Renew'} to unlock all topics again.</span></div>`;
     return '';
   }
 
@@ -7512,11 +7532,35 @@ const PBX = (function () {
     const er = b && $('#pt-err', b);
     if (!consent) { if (er) er.textContent = 'Please tick the box to confirm you agree before continuing.'; const c = b && $('#pt-consent', b); c && c.focus(); return; }
     if (premium() && ent.plan === 'lifetime') { if (er) er.textContent = 'You already have a Lifetime Pass.'; return; }
-    if (!user) { pendingPlan = plan; return openAuth('signup', `Create an account or sign in to buy the ${PB_PLANS[plan].name}. Your pass is linked to this account, so it works on any device.`); }
+    if (!user) { pendingCode = null; pendingPlan = plan; return openAuth('signup', `Create an account or sign in to buy the ${PB_PLANS[plan].name}. Your pass is linked to this account, so it works on any device.`); }
     try { sessionStorage.setItem('pt_before', entKey()); } catch (e) {}
     modal(`<h2 id="ptm-title">Opening secure checkout…</h2><p class="small muted">${PB_PLANS[plan].name} · ${PB_PLANS[plan].price}</p><div class="pt-spin" aria-hidden="true"></div>`, null, { lock: true });
     try { await backend.checkout(plan); }
     catch (e) { modal(`<h2 id="ptm-title">Checkout could not start</h2><p class="err">${esc(msgOf(e))}</p><div class="row"><button class="btn primary" id="pt-back">Back to plans</button></div>`, x => $('#pt-back', x).onclick = () => openPlans(plan)); }
+  }
+
+  // ---- beta codes: enter the code, sign in if needed, then redeem ----
+  function openBeta(code, error) {
+    modal(`<h2 id="ptm-title">Redeem a beta code</h2>
+      <p class="small">A beta code gives free access for a limited time. ${user ? `Signed in as <b>${esc(user.email || 'your account')}</b>.` : 'You will create an account or sign in next, so your access works on any device.'}</p>
+      <form id="pt-beta" class="pt-form" novalidate><div class="field"><label for="pt-code">Beta code</label><input id="pt-code" type="text" autocomplete="off" autocapitalize="characters" spellcheck="false" maxlength="40" value="${esc(code || '')}" required></div>
+        <p class="err" id="pt-berr" role="alert">${esc(error || '')}</p>
+        <div class="row"><button class="btn primary" type="submit">Redeem code</button><button class="btn" type="button" id="pt-bback">See plans</button></div></form>`,
+    b => {
+      $('#pt-bback', b).onclick = () => openPlans();
+      $('#pt-beta', b).addEventListener('submit', async e => {
+        e.preventDefault(); const er = $('#pt-berr', b), c = $('#pt-code', b).value.trim().toUpperCase(); er.textContent = '';
+        if (!/^[A-Z0-9_-]{3,40}$/.test(c)) { er.textContent = 'Enter the beta code exactly as you received it.'; $('#pt-code', b).focus(); return; }
+        if (!user) { pendingPlan = null; pendingCode = c; return openAuth('signup', 'Create an account or sign in to redeem your beta code. Your code is saved.'); }
+        const btn = $('button[type=submit]', b); btn.disabled = true; btn.textContent = 'Checking…';
+        try { betaDone(await backend.redeemBeta(c)); }
+        catch (x) { er.textContent = msgOf(x); btn.disabled = false; btn.textContent = 'Redeem code'; }
+      });
+    });
+  }
+  function betaDone(res) {
+    modal(`<h2 id="ptm-title">Beta code redeemed</h2><div class="fb ok"><span class="ttl">Free access${res && res.expiresAt ? ` until ${fmtDate(res.expiresAt)}` : ''}</span><span>Your access end date is always shown in your account. If PharmBiochem already has a longer or paid pass, that pass stays in place.</span></div><div class="row"><button class="btn primary" id="pt-go">Start learning</button></div>`,
+      b => $('#pt-go', b).onclick = () => { closeModal(); window.PB_APP && PB_APP.nav('learn'); });
   }
 
   function simulatedCheckout(id, plan) {
@@ -7562,17 +7606,18 @@ const PBX = (function () {
     if (!user) return openAuth('signin');
     const plan = premium() ? (ent.plan === 'lifetime'
       ? `<div class="fb ok"><span class="ttl">Lifetime Pass</span><span>Full access · no expiration${ent.purchasedAt ? ` · purchased ${fmtDate(ent.purchasedAt)}` : ''}</span></div>`
+      : isBeta() ? `<div class="fb ok"><span class="ttl">Beta access · ${daysLeft()} days remaining</span><span>Free beta access until ${fmtDate(ent.expiresAt)}. If you buy a Semester Pass, its 6 months start when beta access ends.</span></div>`
       : `<div class="fb ok"><span class="ttl">Semester Pass · ${daysLeft()} days remaining</span><span>Full access until ${fmtDate(ent.expiresAt)}${ent.purchasedAt ? ` · first purchased ${fmtDate(ent.purchasedAt)}` : ''}</span></div>`)
-      : expired() ? `<div class="fb bad"><span class="ttl">Semester Pass expired</span><span>Ended ${fmtDate(ent.expiresAt)}. Free access to ${esc(freeNames())} continues.</span></div>`
+      : expired() ? `<div class="fb bad"><span class="ttl">${isBeta() ? 'Beta access ended' : 'Semester Pass expired'}</span><span>Ended ${fmtDate(ent.expiresAt)}. Free access to ${esc(freeNames())} continues.</span></div>`
       : `<div class="fb hint"><span class="ttl">Free access</span><span>${nFree()} of ${nTopics()} chapters unlocked.</span></div>`;
     const tools = TEST ? `<details class="pt-test"><summary>Test mode tools</summary><p class="small muted">Simulate scenarios without a real backend. Data lives only in this browser.</p>
       <div class="row"><button class="btn sm" data-t="expire">Expire my Semester Pass</button><button class="btn sm" data-t="refund">Refund last purchase</button><button class="btn sm" data-t="clear">Remove all my passes</button></div>
       <div class="row"><button class="btn sm" data-t="device">Simulate a new device</button><button class="btn sm ghost" data-t="wipe">Reset all test accounts</button></div></details>` : '';
     modal(`<h2 id="ptm-title">Your account</h2><p class="small muted">Signed in as <b>${esc(user.email || 'your account')}</b></p>${plan}
-      <div class="row">${premium() && ent.plan === 'lifetime' ? '' : `<button class="btn primary" id="pt-plans">${premium() ? 'Upgrade or extend' : expired() ? 'Renew a pass' : 'See plans'}</button>`}<button class="btn" id="pt-out">Sign out</button></div>
+      <div class="row">${premium() && ent.plan === 'lifetime' ? '' : `<button class="btn primary" id="pt-plans">${premium() && !isBeta() ? 'Upgrade or extend' : expired() && !isBeta() ? 'Renew a pass' : 'See plans'}</button>`}${premium() && !isBeta() ? '' : '<button class="btn" type="button" data-pt-beta>Redeem a beta code</button>'}<button class="btn" id="pt-out">Sign out</button></div>
       <p class="small muted">Your pass is stored with your account and works on any device where you sign in. Study progress and your study plan are saved on each device separately.</p>${tools}`,
     b => {
-      const pl = $('#pt-plans', b); if (pl) pl.onclick = () => openPlans();
+      bind(b); const pl = $('#pt-plans', b); if (pl) pl.onclick = () => openPlans();
       $('#pt-out', b).onclick = signOut;
       $$('[data-t]', b).forEach(x => x.onclick = () => {
         const t = x.dataset.t;
@@ -7620,7 +7665,7 @@ const PBX = (function () {
   function renderChrome() {
     const btn = $('#acctbtn');
     if (btn) {
-      const label = !user ? 'Sign in' : premium() ? (ent.plan === 'lifetime' ? 'Lifetime' : `Semester · ${daysLeft()}d`) : 'Account';
+      const label = !user ? 'Sign in' : premium() ? (ent.plan === 'lifetime' ? 'Lifetime' : `${isBeta() ? 'Beta' : 'Semester'} · ${daysLeft()}d`) : 'Account';
       btn.innerHTML = `${USER}<span>${label}</span>`; btn.setAttribute('aria-label', !user ? 'Sign in or create an account' : `Account: ${label}`); btn.title = !user ? 'Sign in' : (user.email || 'Account');
       btn.classList.toggle('pro', premium());
     }
@@ -7629,8 +7674,8 @@ const PBX = (function () {
       if (DEV || premium() || !ready) { bar.hidden = true; bar.innerHTML = ''; }
       else {
         bar.hidden = false;
-        bar.innerHTML = `<div class="ab-in">${LOCK}<span>${expired() ? `<b>Your Semester Pass expired on ${fmtDate(ent.expiresAt)}.</b> ` : '<b>Free access</b> · '}${nFree()} of ${nTopics()} chapters unlocked (${esc(freeNames())}). Plans from ${PB_PLANS.semester.price}.</span>
-          <span class="ab-act">${!user ? '<button class="btn sm ghost" data-pt-signin>Sign in</button>' : ''}<button class="btn sm primary" data-pt-plans>${expired() ? 'Renew' : 'See plans'}</button></span></div>`;
+        bar.innerHTML = `<div class="ab-in">${LOCK}<span>${expired() ? `<b>Your ${endedText()} on ${fmtDate(ent.expiresAt)}.</b> ` : '<b>Free access</b> · '}${nFree()} of ${nTopics()} chapters unlocked (${esc(freeNames())}). Plans from ${PB_PLANS.semester.price}.</span>
+          <span class="ab-act">${!user ? '<button class="btn sm ghost" data-pt-signin>Sign in</button>' : ''}<button class="btn sm primary" data-pt-plans>${expired() && !isBeta() ? 'Renew' : 'See plans'}</button></span></div>`;
         bind(bar);
       }
     }
@@ -7639,11 +7684,12 @@ const PBX = (function () {
   function bind(root) {
     $$('[data-pt-plans]', root).forEach(b => b.onclick = e => { e.preventDefault(); e.stopPropagation(); openPlans(b.dataset.ptPlans || undefined); });
     $$('[data-pt-signin]', root).forEach(b => b.onclick = e => { e.preventDefault(); e.stopPropagation(); openAuth('signin'); });
+    $$('[data-pt-beta]', root).forEach(b => b.onclick = e => { e.preventDefault(); e.stopPropagation(); openBeta(); });
   }
   function lockHTML(what) {
     return `<div class="panel lockp"><div class="lockrow"><span class="lockic">${LOCK}</span><div style="display:grid;gap:6px"><h3>${esc(what)} ${/s$/.test(what) ? 'are' : 'is'} part of the full version</h3>
       <p class="small muted">${esc(freeNames())} are free. A <b>Semester Pass</b> (${PB_PLANS.semester.price}, 6 months) or <b>Lifetime Pass</b> (${PB_PLANS.lifetime.price}, no expiration) unlocks every chapter, question, clinical case and exam, plus future updates.</p></div></div>
-      <div class="row"><button class="btn primary" data-pt-plans>See plans</button>${!user ? '<button class="btn" data-pt-signin>Already purchased? Sign in</button>' : ''}</div></div>`;
+      <div class="row"><button class="btn primary" data-pt-plans>See plans</button>${!user ? '<button class="btn" data-pt-signin>Already purchased? Sign in</button>' : ''}<button class="btn ghost" data-pt-beta>Have a beta code?</button></div></div>`;
   }
 
   function onEntitlement(e) { ent = e; if (user) cacheSet(user.uid, e); afterChange(); }
@@ -7664,6 +7710,7 @@ const PBX = (function () {
     if (u && changed && m && !m.hidden && $('#pt-auth', m)) {
       closeModal(); toast(`Signed in as ${u.email || 'your account'}.`);
       if (returnPending) { const id = returnPending; returnPending = null; return handleReturn('success', id); }
+      if (pendingCode) { const c = pendingCode; pendingCode = null; pendingPlan = null; backend.redeemBeta(c).then(betaDone, x => openBeta(c, msgOf(x))); return; }
       if (pendingPlan) { const pl = pendingPlan; pendingPlan = null; setTimeout(() => buy(pl, null), 400); }
     }
   }
@@ -7672,7 +7719,7 @@ const PBX = (function () {
     const ab = document.createElement('div'); ab.id = 'accessbar'; ab.hidden = true;
     const main = $('#app'); main.parentNode.insertBefore(ab, main);
     if (TEST) { const s = document.createElement('div'); s.id = 'teststrip'; s.innerHTML = DEV ? '<span><b>Developer mode</b> · All chapters unlocked for development (<code>devUnlockAll: true</code>). Sign-in and payments are simulated. Set <code>devUnlockAll: false</code> to preview what free users see.</span>' : '<span><b>Test mode</b> · Sign-in and payments are simulated in this browser. Set <code>testMode: false</code> once the PharmBiochem Cloud Functions and Stripe prices are set up.</span>'; document.body.insertBefore(s, document.body.firstChild); }
-    $('#acctbtn').onclick = () => user ? openAccount() : openAuth('signin');
+    $('#acctbtn').onclick = () => { if (user) return openAccount(); pendingCode = null; openAuth('signin'); };
     backend = TEST ? MockBackend : FirebaseBackend;
     try { await backend.init(onUser); }
     catch (e) { console.error(e); ready = true; renderChrome(); toast('Sign-in service unavailable. Free topics still work.'); }

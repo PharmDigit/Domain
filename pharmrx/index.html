@@ -21330,7 +21330,7 @@ window.PDX = window.PDX || (function () {
     var acts = [];
     var paid = o.state === 'active' && (o.plan === 'semester' || o.plan === 'lifetime');
     if (!(o.state === 'active' && o.plan === 'lifetime') && o.onPlans) acts.push({ label: o.state === 'active' ? (o.plan === 'beta' ? 'View plans' : 'Extend or upgrade') : (o.state === 'expired' && o.plan !== 'beta') ? 'Renew a pass' : 'View plans', primary: true, onClick: function () { close(); o.onPlans(); } });
-    if (!paid && o.state !== 'active' && o.onBeta) acts.push({ label: 'Redeem a beta code', onClick: function () { close(); o.onBeta(); } });
+    if (!paid && o.onBeta) acts.push({ label: 'Redeem a beta code', onClick: function () { close(); o.onBeta(); } });
     if (o.onRefresh && (o.state === 'error' || o.state === 'checking')) acts.push({ label: 'Check my pass again', ghost: true, onClick: function () { o.onRefresh(); } });
     acts.push({ label: 'Sign out', id: 'pdx-signout', onClick: function () { close(); o.onSignOut(); } });
     openAccount({ title: 'Your account', email: o.email, status: o.status, actions: acts,
@@ -21566,7 +21566,7 @@ const RXA=(function(){
         <ul>${FEATURES().map(f=>`<li>${f}</li>`).join('')}${k==='lifetime'?'<li>All future PharmRx updates</li>':''}</ul>
         <button class="btn ${k==='lifetime'?'primary':''}" data-buy="${k}" ${life?'disabled':''}>${lbl}</button></div>`;};
     dlg('Unlock all of PharmRx',`${statusNote()}<div class="rx-plans">${card('semester')}${card('lifetime')}</div>
-      ${premium()?'':'<p class="note" style="text-align:center"><button class="link" type="button" data-rx-beta>Have a beta code? Redeem it</button></p>'}
+      ${premium()&&ent.plan!=='beta'?'':'<p class="note" style="text-align:center"><button class="link" type="button" data-rx-beta>Have a beta code? Redeem it</button></p>'}
       <p class="note">${user?`Signed in as <b>${esc(user.email||'your account')}</b>.`:'No account is needed to compare plans. When you choose one, you will create an account or sign in, then go straight to secure checkout.'} Before checkout you will review and accept the PharmRx disclaimer and <button class="link" type="button" data-rx-terms>Terms of Use</button>.</p>
       <p class="rx-err" id="rx-perr" role="alert"></p>
       <p class="note">Payments are processed securely by Stripe; PharmDigit never sees your card number. A PharmRx pass does not unlock other PharmDigit apps.</p>`,
