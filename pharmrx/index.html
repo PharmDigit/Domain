@@ -21334,7 +21334,7 @@ window.PDX = window.PDX || (function () {
     if (o.onRefresh && (o.state === 'error' || o.state === 'checking')) acts.push({ label: 'Check my pass again', ghost: true, onClick: function () { o.onRefresh(); } });
     acts.push({ label: 'Sign out', id: 'pdx-signout', onClick: function () { close(); o.onSignOut(); } });
     openAccount({ title: 'Your account', email: o.email, status: o.status, actions: acts,
-      note: o.note || 'Your pass is saved to your account and works on any device where you sign in. Each PharmDigit app is purchased separately; beta codes unlock all five.',
+      note: o.note || 'Your pass is saved to your account and works on any device where you sign in. Each PharmDigit app has its own pass, or get all 10 apps with the PharmDigit Bundle.',
       extraHtml: (o.extraHtml || '') + (window.PDXV ? PDXV.accountHtml() : ''),
       onMount: function (b) { if (o.onMount) o.onMount(b); if (window.PDXV) PDXV.bindAccount(b); } });
   }
@@ -21504,7 +21504,7 @@ const RXA=(function(){
   const AUTH_MSG={
     'auth/invalid-email':'Enter a valid email address.',
     'auth/invalid-credential':'Email or password is incorrect.','auth/wrong-password':'Email or password is incorrect.','auth/user-not-found':'Email or password is incorrect.',
-    'auth/email-already-in-use':'This email already has a PharmDigit account (for example from PharmPK or PharmDosage). Select Sign in and use that password. Your PharmRx pass is still purchased separately.',
+    'auth/email-already-in-use':'This email already has a PharmDigit account (for example from PharmPK or PharmDosage). Select Sign in and use that password. Each app needs its own pass, unless you have the PharmDigit Bundle.',
     'auth/weak-password':'Use a password of at least 6 characters.',
     'auth/too-many-requests':'Too many attempts. Wait a few minutes and try again.',
     'auth/popup-closed-by-user':'The Google sign-in window was closed before finishing.',
@@ -21566,6 +21566,7 @@ const RXA=(function(){
         <ul>${FEATURES().map(f=>`<li>${f}</li>`).join('')}${k==='lifetime'?'<li>All future PharmRx updates</li>':''}</ul>
         <button class="btn ${k==='lifetime'?'primary':''}" data-buy="${k}" ${life?'disabled':''}>${lbl}</button></div>`;};
     dlg('Unlock all of PharmRx',`${statusNote()}<div class="rx-plans">${card('semester')}${card('lifetime')}</div>
+      <p class="note" style="text-align:center">Studying more than one subject? The <b>PharmDigit Bundle</b> unlocks all 10 PharmDigit apps: $99.99 for 6 months or $199.99 for lifetime access. <a href="/?go=bundle">See the bundle</a></p>
       ${premium()&&ent.plan!=='beta'?'':'<p class="note" style="text-align:center"><button class="link" type="button" data-rx-beta>Have a beta code? Redeem it</button></p>'}
       <p class="note">${user?`Signed in as <b>${esc(user.email||'your account')}</b>.`:'No account is needed to compare plans. When you choose one, you will create an account or sign in, then go straight to secure checkout.'} Before checkout you will review and accept the PharmRx disclaimer and <button class="link" type="button" data-rx-terms>Terms of Use</button>.</p>
       <p class="rx-err" id="rx-perr" role="alert"></p>
@@ -21619,7 +21620,7 @@ const RXA=(function(){
       :pendingCode?'Create an account or sign in to redeem your beta code. Your code is saved.':null;
     PDX.openAuth({mode,noteSignin:note||'Sign in to use your PharmRx pass on this device.',noteSignup:note||'Your pass is saved to your account, so it works on any device.',
       google:RX_CONFIG.googleSignIn,minPw:6,
-      footHtml:'Already have a PharmDigit account from another app? Use the same email and password. Each app’s pass is purchased separately.',
+      footHtml:'Already have a PharmDigit account from another app? Use the same email and password. Each app needs its own pass, unless you have the PharmDigit Bundle.',
       onGoogle:()=>fb.google().catch(e=>{throw new Error(msgOf(e));}),
       onForgot:em=>fb.reset(em).then(()=>'If an account exists for that email, a reset link has been sent. Check your Junk or Spam folder if it does not arrive.',e=>{throw new Error(msgOf(e));}),
       onSubmit:d=>(d.mode==='signup'?fb.signUp(d.email,d.password):fb.signIn(d.email,d.password)).catch(e=>{throw new Error(msgOf(e));})});
