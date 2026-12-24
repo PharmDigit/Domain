@@ -3615,7 +3615,7 @@ window.PDX = window.PDX || (function () {
     var acts = [];
     var paid = o.state === 'active' && (o.plan === 'semester' || o.plan === 'lifetime');
     if (!(o.state === 'active' && o.plan === 'lifetime') && o.onPlans) acts.push({ label: o.state === 'active' ? (o.plan === 'beta' ? 'View plans' : 'Extend or upgrade') : (o.state === 'expired' && o.plan !== 'beta') ? 'Renew a pass' : 'View plans', primary: true, onClick: function () { close(); o.onPlans(); } });
-    if (!paid && o.state !== 'active' && o.onBeta) acts.push({ label: 'Redeem a beta code', onClick: function () { close(); o.onBeta(); } });
+    if (!paid && o.onBeta) acts.push({ label: 'Redeem a beta code', onClick: function () { close(); o.onBeta(); } });
     if (o.onRefresh && (o.state === 'error' || o.state === 'checking')) acts.push({ label: 'Check my pass again', ghost: true, onClick: function () { o.onRefresh(); } });
     acts.push({ label: 'Sign out', id: 'pdx-signout', onClick: function () { close(); o.onSignOut(); } });
     openAccount({ title: 'Your account', email: o.email, status: o.status, actions: acts,
@@ -3977,7 +3977,7 @@ PDX.init({ accent: '#0d9488', accentInk: '#ffffff', font: "'Inter',system-ui,-ap
       if (!enabled) return '';
       var st = 'font-size:.78rem;color:var(--muted);text-align:center;margin:10px 0 0;';
       if (!S.authReady) return '';
-      var beta = entActive(S.ent) ? '' : ' &middot; Have a beta code? <a href="#" onclick="PharmDigit.ui.openBeta();return false;">Redeem it</a>';
+      var beta = entActive(S.ent) && S.ent.planType !== 'beta' ? '' : ' &middot; Have a beta code? <a href="#" onclick="PharmDigit.ui.openBeta();return false;">Redeem it</a>';
       if (!S.user) return '<p style="' + st + '">Already have an account? <a href="#" onclick="PharmDigit.ui.getStarted();return false;">Get started</a> to sign in and restore access' + beta + '. No account is needed to view plans.</p>';
       return '<p style="' + st + '">Signed in as <strong>' + esc(S.user.email || 'your account') + '</strong> &middot; ' +
         (S.entError ? 'could not check your plan right now' : (S.entLoaded ? esc(entLabel()) : 'checking your plan…')) +
