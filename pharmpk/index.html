@@ -2353,7 +2353,7 @@ const PK_CONFIG = {
   // Shared PharmDigit checkout function (same one PharmCalculation uses). The server's price list
   // decides which app a purchase unlocks; these IDs belong to PharmPK only.
   checkoutEndpoint: 'https://createcheckoutsession-py7rz4z5bq-uc.a.run.app',
-  prices: { semester: 'price_1UqGShRpvhB9DoxSzsCShnPp', lifetime: 'price_1UqGTMRpvhB9DoxSsO1mzaaC' },
+  prices: { semester: 'price_1UqGShRpvhB9DoxSzsCShnPp', lifetime: 'price_1UqGTMRpvhB9DoxSsO1mzaaC', bundle_semester: 'price_1UqGYiRpvhB9DoxSSJJB2sxK', bundle_lifetime: 'price_1UqGZORpvhB9DoxS9wSFWMHB' },
   googleSignIn: true,              // set false if Google sign-in is not enabled in Firebase Auth
   freeTopics: ['fnd', 'math'],     // Chapters 1–2
   sdkVersion: '10.12.2',
@@ -2361,7 +2361,9 @@ const PK_CONFIG = {
 };
 const PK_PLANS = {
   semester: { name: 'Semester Pass', price: '$29.99', cents: 2999, term: '6 months of full access from the purchase date', months: 6 },
-  lifetime: { name: 'Lifetime Pass', price: '$59.99', cents: 5999, term: 'Permanent access, including future updates' }
+  lifetime: { name: 'Lifetime Pass', price: '$59.99', cents: 5999, term: 'Permanent access, including future updates' },
+  bundle_semester: { name: 'PharmDigit Semester Bundle', price: '$99.99', cents: 9999, term: 'all 10 apps for 6 months', months: 6 },
+  bundle_lifetime: { name: 'PharmDigit Lifetime Bundle', price: '$199.99', cents: 19999, term: 'all 10 apps, no expiration' }
 };
 
 const PKX = (function () {
@@ -2555,7 +2557,7 @@ const PKX = (function () {
         <div class="spread"><span class="eyebrow">${p.name}</span>${k === 'lifetime' ? '<span class="status ok">Best value</span>' : ''}</div>
         <span class="price">${p.price}</span><span class="small muted">One-time payment · ${k === 'semester' ? '6 months from purchase' : 'no expiration'}</span>
         <ul class="pit plist">${FEATURES.map(f => `<li>${f}</li>`).join('')}${k === 'lifetime' ? '<li>All future PharmPK updates</li>' : ''}</ul>
-        <button class="btn ${k === 'lifetime' ? 'primary' : ''}" data-buy="${k}" ${life ? 'disabled' : ''}>${lbl}</button></div>`; }).join('')}</div>`;
+        <button class="btn ${k === 'lifetime' ? 'primary' : ''}" data-buy="${k}" ${life ? 'disabled' : ''}>${lbl}</button></div>`; }).join('')}<div class="plan best" style="grid-column:1/-1"><div class="spread"><span class="eyebrow">PharmDigit Bundle</span><span class="status ok">All 10 apps</span></div><div class="price">$99.99 <span class="small muted">6 months</span> &nbsp;or&nbsp; $199.99 <span class="small muted">lifetime</span></div><div class="small muted">One-time payment · unlocks PharmDosage, PharmCalculation, PharmBiochem, PharmAction, PharmAction Advanced, PharmPK, PharmTherapy, PharmCompounding, PharmLaw and PharmRx</div><div class="row" style="margin-top:8px"><button class="btn" data-buy="bundle_semester">Choose Semester Bundle</button><button class="btn primary" data-buy="bundle_lifetime">Choose Lifetime Bundle</button></div></div></div>`;
   }
   function freeList() { return `<p class="small muted"><b>Free without a pass:</b> Chapters 1–2 (${TOPICS.filter(t => PK_CONFIG.freeTopics.includes(t.id)).map(t => esc(t.title)).join(' and ')}), including their questions, guided problems, clinical case and chapter quizzes; the User Manual; and performance tracking.</p>`; }
 
@@ -2564,7 +2566,6 @@ const PKX = (function () {
       ${note ? `<p class="small">${esc(note)}</p>` : ''}
       ${statusLine()}
       ${planCards(sel)}
-      <p class="small" style="text-align:center">Studying more than one subject? The <b>PharmDigit Bundle</b> unlocks all 10 PharmDigit apps: $99.99 for 6 months or $199.99 for lifetime access. <a href="/?go=bundle">See the bundle</a></p>
       ${freeList()}
       ${premium() && ent.plan !== 'beta' ? '' : '<p class="small" style="text-align:center"><a href="#" data-pk-beta>Have a beta code? Redeem it</a></p>'}
       <p class="small muted">${user ? `Signed in as <b>${esc(user.email || 'your account')}</b>.` : 'No account is needed to compare plans. When you choose one, you will create an account or sign in, then go straight to secure checkout.'} Payments are processed securely by Stripe; PharmDigit never sees your card number. ${TEST ? '<b>Test mode:</b> checkout is simulated and no card is charged.' : ''}</p>`,
@@ -2594,13 +2595,13 @@ const PKX = (function () {
       onChoose: mode => openAuth(mode), onPlans: () => openPlans(o.plan), onBeta: () => openBeta() });
   }
   function buy(plan) {
-    if (premium() && ent.plan === 'lifetime') { toast('You already have a Lifetime Pass. No new payment is needed.'); return; }
+    if (premium() && ent.plan === 'lifetime' && !/^bundle_/.test(plan)) { toast('You already have a Lifetime Pass. No new payment is needed.'); return; }
     if (!user) return openGetStarted({ plan });
     if (PDXV.guard(() => buy(plan))) return;   // verified email required
     closeModal();
     const p = PK_PLANS[plan];
-    PDX.disclaimer({ app: 'PharmPK', plan: { name: p.name, price: p.price, term: plan === 'semester' ? '6 months of full access' : 'no expiration' },
-      legalHtml: PK_LEGAL + (TEST ? '<p class="pdx-note">Test mode: checkout is simulated and no card is charged.</p>' : ''),
+    PDX.disclaimer({ app: 'PharmPK', plan: { name: p.name, price: p.price, term: /^bundle_/.test(plan) ? p.term : plan === 'semester' ? '6 months of full access' : 'no expiration' },
+      legalHtml: (/^bundle_/.test(plan) ? '<h4>PharmDigit Bundle</h4><p>The bundle unlocks these 10 apps: PharmDosage, PharmCalculation, PharmBiochem, PharmAction, PharmAction Advanced, PharmPK, PharmTherapy, PharmCompounding, PharmLaw and PharmRx. It does not include PharmacyQBank, PharmCrush or apps released later. One-time payment. The Semester Bundle lasts 6 months in each app, added to any time you already have left. The Lifetime Bundle does not expire. Lifetime passes you already own are unchanged. Sign in to each app with this same account.</p>' : '') + PK_LEGAL + (TEST ? '<p class="pdx-note">Test mode: checkout is simulated and no card is charged.</p>' : ''),
       onBack: () => openPlans(plan),
       onAgree: async () => {
         try { sessionStorage.setItem('pk_before', entKey()); } catch (e) {}
@@ -2756,7 +2757,7 @@ const PKX = (function () {
   // after sign-in during a purchase: wait briefly for the pass so nobody pays twice, then show the disclaimer
   async function resumePurchase(plan) {
     for (let i = 0; i < 12 && user && ent == null; i++) await new Promise(r => setTimeout(r, 400));
-    if (premium() && ent.plan === 'lifetime') { toast('You already have a Lifetime Pass. No new payment is needed.'); return; }
+    if (premium() && ent.plan === 'lifetime' && !/^bundle_/.test(plan)) { toast('You already have a Lifetime Pass. No new payment is needed.'); return; }
     buy(plan);
   }
 

@@ -20915,7 +20915,7 @@ const RX_CONFIG={
   },
   // Shared PharmDigit checkout function (same one PharmPK uses). Its price list decides which app a purchase unlocks.
   checkoutEndpoint:'https://createcheckoutsession-py7rz4z5bq-uc.a.run.app',
-  prices:{semester:'price_1URIjQRpvhB9DoxSnUD9gyFK',lifetime:'price_1URIkzRpvhB9DoxSx5dFGyK4'},
+  prices:{semester:'price_1URIjQRpvhB9DoxSnUD9gyFK',lifetime:'price_1URIkzRpvhB9DoxSx5dFGyK4', bundle_semester: 'price_1UqGYiRpvhB9DoxSSJJB2sxK', bundle_lifetime: 'price_1UqGZORpvhB9DoxS9wSFWMHB' },
   entitlementCollection:'pharmrx_entitlements',
   freeQuestions:50,
   freeDrugs:20,
@@ -20924,7 +20924,9 @@ const RX_CONFIG={
 };
 const RX_PLANS={
   semester:{name:'Semester Pass',price:'$29.99',term:'6 months from purchase'},
-  lifetime:{name:'Lifetime Pass',price:'$59.99',term:'no expiration'}
+  lifetime:{name:'Lifetime Pass',price:'$59.99',term:'no expiration'},
+  bundle_semester: { name: 'PharmDigit Semester Bundle', price: '$99.99', cents: 9999, term: 'all 10 apps for 6 months', months: 6 },
+  bundle_lifetime: { name: 'PharmDigit Lifetime Bundle', price: '$199.99', cents: 19999, term: 'all 10 apps, no expiration' }
 };
 
 let curView=['home',undefined];
@@ -21565,8 +21567,7 @@ const RXA=(function(){
         <div class="price">${p.price||'One-time'}</div><div class="note">One-time payment · ${p.term}</div>
         <ul>${FEATURES().map(f=>`<li>${f}</li>`).join('')}${k==='lifetime'?'<li>All future PharmRx updates</li>':''}</ul>
         <button class="btn ${k==='lifetime'?'primary':''}" data-buy="${k}" ${life?'disabled':''}>${lbl}</button></div>`;};
-    dlg('Unlock all of PharmRx',`${statusNote()}<div class="rx-plans">${card('semester')}${card('lifetime')}</div>
-      <p class="note" style="text-align:center">Studying more than one subject? The <b>PharmDigit Bundle</b> unlocks all 10 PharmDigit apps: $99.99 for 6 months or $199.99 for lifetime access. <a href="/?go=bundle">See the bundle</a></p>
+    dlg('Unlock all of PharmRx',`${statusNote()}<div class="rx-plans">${card('semester')}${card('lifetime')}<div class="rx-plan best" style="grid-column:1/-1"><div class="row" style="justify-content:space-between"><span class="eyebrow" style="margin:0">PharmDigit Bundle</span><span class="rx-badge">All 10 apps</span></div><div class="price">$99.99 <span class="note">6 months</span> &nbsp;or&nbsp; $199.99 <span class="note">lifetime</span></div><div class="note">One-time payment · unlocks PharmDosage, PharmCalculation, PharmBiochem, PharmAction, PharmAction Advanced, PharmPK, PharmTherapy, PharmCompounding, PharmLaw and PharmRx</div><div class="row" style="margin-top:8px"><button class="btn" data-buy="bundle_semester">Choose Semester Bundle</button><button class="btn primary" data-buy="bundle_lifetime">Choose Lifetime Bundle</button></div></div></div>
       ${premium()&&ent.plan!=='beta'?'':'<p class="note" style="text-align:center"><button class="link" type="button" data-rx-beta>Have a beta code? Redeem it</button></p>'}
       <p class="note">${user?`Signed in as <b>${esc(user.email||'your account')}</b>.`:'No account is needed to compare plans. When you choose one, you will create an account or sign in, then go straight to secure checkout.'} Before checkout you will review and accept the PharmRx disclaimer and <button class="link" type="button" data-rx-terms>Terms of Use</button>.</p>
       <p class="rx-err" id="rx-perr" role="alert"></p>
@@ -21587,18 +21588,18 @@ const RXA=(function(){
       onChoose:mode=>openAuth(mode),onPlans:()=>openPlans(),onBeta:()=>openBeta()});
   }
   function buy(plan){
-    if(premium()&&ent.plan==='lifetime'){toast('You already have a Lifetime Pass. No new payment is needed.');return;}
+    if(premium()&&ent.plan==='lifetime'&&!/^bundle_/.test(plan)){toast('You already have a Lifetime Pass. No new payment is needed.');return;}
     if(!user)return openGetStarted({plan});
     if(PDXV.guard(()=>buy(plan)))return;   // verified email required
     if(!fb||!fb.auth){dlg('Checkout could not start','<p class="rx-err">The sign-in service is not available right now. Reload the page and try again.</p>');return;}
     closeDlg();
     const p=RX_PLANS[plan];
-    PDX.disclaimer({app:'PharmRx',plan:{name:p.name,price:p.price,term:p.term},legalHtml:TERMS,onBack:()=>openPlans(),
+    PDX.disclaimer({app:'PharmRx',plan:{name:p.name,price:p.price,term:p.term},legalHtml:(/^bundle_/.test(plan)?'<h4>PharmDigit Bundle</h4><p>The bundle unlocks these 10 apps: PharmDosage, PharmCalculation, PharmBiochem, PharmAction, PharmAction Advanced, PharmPK, PharmTherapy, PharmCompounding, PharmLaw and PharmRx. It does not include PharmacyQBank, PharmCrush or apps released later. One-time payment. The Semester Bundle lasts 6 months in each app, added to any time you already have left. The Lifetime Bundle does not expire. Lifetime passes you already own are unchanged. Sign in to each app with this same account.</p>':'')+TERMS,onBack:()=>openPlans(),
       onAgree:async()=>{try{sessionStorage.setItem('rx_before',entKey());}catch(e){}await fb.checkout(plan);}});
   }
   async function resumePurchase(plan){
     for(let i=0;i<12&&user&&ent==null;i++)await sleep(400);
-    if(premium()&&ent.plan==='lifetime'){toast('You already have a Lifetime Pass. No new payment is needed.');return;}
+    if(premium()&&ent.plan==='lifetime'&&!/^bundle_/.test(plan)){toast('You already have a Lifetime Pass. No new payment is needed.');return;}
     buy(plan);
   }
   function openBeta(code,error){

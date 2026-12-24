@@ -3933,7 +3933,7 @@ const PL_CONFIG = {
     measurementId: 'G-C8VG3600Q9'
   },
   checkoutEndpoint: 'https://createcheckoutsession-py7rz4z5bq-uc.a.run.app',   // shared PharmDigit checkout function
-  prices: { semester: 'price_1UqGMbRpvhB9DoxS5dXGXI3J', lifetime: 'price_1UqGM5RpvhB9DoxSwMSzrcrd' },
+  prices: { semester: 'price_1UqGMbRpvhB9DoxS5dXGXI3J', lifetime: 'price_1UqGM5RpvhB9DoxSwMSzrcrd', bundle_semester: 'price_1UqGYiRpvhB9DoxSSJJB2sxK', bundle_lifetime: 'price_1UqGZORpvhB9DoxS9wSFWMHB' },
   entitlementCollection: 'pharmlaw_entitlements',
   testMode: false,                  // true = sign-in, checkout and beta codes are simulated in this browser (no Firebase, no charges)
   devUnlockAll: false,              // DEVELOPMENT ONLY (test mode only): unlocks everything
@@ -3946,7 +3946,9 @@ const PL_CONFIG = {
 };
 const PL_PLANS = {
   semester: { name: 'Semester Pass', price: '$29.99', term: '6 months from purchase', months: 6 },
-  lifetime: { name: 'Lifetime Pass', price: '$59.99', term: 'no expiration' }
+  lifetime: { name: 'Lifetime Pass', price: '$59.99', term: 'no expiration' },
+  bundle_semester: { name: 'PharmDigit Semester Bundle', price: '$99.99', cents: 9999, term: 'all 10 apps for 6 months', months: 6 },
+  bundle_lifetime: { name: 'PharmDigit Lifetime Bundle', price: '$199.99', cents: 19999, term: 'all 10 apps, no expiration' }
 };
 const PL_TERMS = `<h4>Educational use only</h4><p>PharmLaw is a study tool for pharmacy law and the MPJE / Uniform MPJE. It is <b>not legal advice</b>, and it is not affiliated with or endorsed by NABP, any board of pharmacy, ACPE or any college of pharmacy. MPJE® and NAPLEX® are registered trademarks of NABP.</p>
  <h4>Laws change</h4><p>Federal and state pharmacy laws and rules change often. Study guides and questions show their sources and review dates, but they may be out of date or contain errors. Always confirm rules with the current CFR/USC, your board of pharmacy and NABP before relying on them in practice or on the exam.</p>
@@ -4638,7 +4640,7 @@ const PLX = (function () {
         <div class="spread"><span class="eyebrow">${p.name}</span>${k === 'lifetime' ? '<span class="status ok">Best value</span>' : ''}</div>
         <span class="price">${p.price}</span><span class="small muted">One-time payment · ${p.term}</span>
         <ul class="pit plist">${FEATURES().map(f => `<li>${f}</li>`).join('')}${k === 'lifetime' ? '<li>All future PharmLaw updates and new state modules</li>' : ''}</ul>
-        <button class="btn ${k === 'lifetime' ? 'primary' : ''}" data-buy="${k}" ${life ? 'disabled' : ''}>${lbl}</button></div>`; }).join('')}</div>`;
+        <button class="btn ${k === 'lifetime' ? 'primary' : ''}" data-buy="${k}" ${life ? 'disabled' : ''}>${lbl}</button></div>`; }).join('')}<div class="plan best" style="grid-column:1/-1"><div class="spread"><span class="eyebrow">PharmDigit Bundle</span><span class="status ok">All 10 apps</span></div><div class="price">$99.99 <span class="small muted">6 months</span> &nbsp;or&nbsp; $199.99 <span class="small muted">lifetime</span></div><div class="small muted">One-time payment · unlocks PharmDosage, PharmCalculation, PharmBiochem, PharmAction, PharmAction Advanced, PharmPK, PharmTherapy, PharmCompounding, PharmLaw and PharmRx</div><div class="row" style="margin-top:8px"><button class="btn" data-buy="bundle_semester">Choose Semester Bundle</button><button class="btn primary" data-buy="bundle_lifetime">Choose Lifetime Bundle</button></div></div></div>`;
   }
   function statusLine() {
     if (premium() && ent.plan === 'lifetime') return `<div class="fb ok"><span class="ttl">You have a Lifetime Pass.</span><span>Full access with no expiration.</span></div>`;
@@ -4652,7 +4654,6 @@ const PLX = (function () {
       ${note ? `<p class="small">${esc(note)}</p>` : ''}
       ${statusLine()}
       ${planCards(sel)}
-      <p class="small" style="text-align:center">Studying more than one subject? The <b>PharmDigit Bundle</b> unlocks all 10 PharmDigit apps: $99.99 for 6 months or $199.99 for lifetime access. <a href="/?go=bundle">See the bundle</a></p>
       <p class="small muted"><b>Free without a pass:</b> every federal study guide, ${FREE.size} practice questions, the state law guides on My state, the User Manual and performance tracking.</p>
       ${premium() && ent.plan !== 'beta' ? '' : '<p class="small" style="text-align:center"><button class="linkbtn" type="button" data-pt-beta>Have a beta code? Redeem it</button></p>'}
       <p class="small muted">${user ? `Signed in as <b>${esc(user.email || 'your account')}</b>.` : 'No account is needed to compare plans. When you choose one, you will create an account or sign in, then go straight to secure checkout.'} Before checkout you will review and accept the PharmLaw disclaimer, <a href="#" data-legal-go="terms">Terms of Use</a> and <a href="#" data-legal-go="privacy">Privacy Policy</a>.</p>
@@ -4674,18 +4675,18 @@ const PLX = (function () {
       onChoose: mode => openAuth(mode), onPlans: () => openPlans(), onBeta: () => openBeta() });
   }
   function buy(plan) {
-    if (premium() && ent.plan === 'lifetime') { toast('You already have a Lifetime Pass. No new payment is needed.'); return; }
+    if (premium() && ent.plan === 'lifetime' && !/^bundle_/.test(plan)) { toast('You already have a Lifetime Pass. No new payment is needed.'); return; }
     if (!user) return openGetStarted({ plan });
     if (PDXV.guard(() => buy(plan))) return;   // verified email required
     if (noBackend()) return;
     closeModal();
     const p = PL_PLANS[plan];
-    PDX.disclaimer({ app: 'PharmLaw', plan: { name: p.name, price: p.price, term: p.term }, legalHtml: PL_TERMS, onBack: () => openPlans(plan),
+    PDX.disclaimer({ app: 'PharmLaw', plan: { name: p.name, price: p.price, term: p.term }, legalHtml: (/^bundle_/.test(plan) ? '<h4>PharmDigit Bundle</h4><p>The bundle unlocks these 10 apps: PharmDosage, PharmCalculation, PharmBiochem, PharmAction, PharmAction Advanced, PharmPK, PharmTherapy, PharmCompounding, PharmLaw and PharmRx. It does not include PharmacyQBank, PharmCrush or apps released later. One-time payment. The Semester Bundle lasts 6 months in each app, added to any time you already have left. The Lifetime Bundle does not expire. Lifetime passes you already own are unchanged. Sign in to each app with this same account.</p>' : '') + PL_TERMS, onBack: () => openPlans(plan),
       onAgree: async () => { try { sessionStorage.setItem('pt_before', entKey()); } catch (e) {} await backend.checkout(plan); } });
   }
   async function resumePurchase(plan) {
     for (let i = 0; i < 12 && user && ent == null; i++) await sleep(400);
-    if (premium() && ent.plan === 'lifetime') { toast('You already have a Lifetime Pass. No new payment is needed.'); return; }
+    if (premium() && ent.plan === 'lifetime' && !/^bundle_/.test(plan)) { toast('You already have a Lifetime Pass. No new payment is needed.'); return; }
     buy(plan);
   }
   function openBeta(code, error) {
