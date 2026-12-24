@@ -27,6 +27,7 @@ const STRIPE_WEBHOOK_SECRET = defineSecret("STRIPE_WEBHOOK_SECRET");
 //   pharmbiochem -> Firestore pharmbiochem_entitlements/{uid} (PharmBiochem)
 //   pharmactionadv -> Firestore pharmactionadv_entitlements/{uid} (PharmAction Advanced)
 //   pharmlaw  -> Firestore pharmlaw_entitlements/{uid}  (PharmLaw, pharmacy law / MPJE)
+//   pharmcompounding -> Firestore pharmcompounding_entitlements/{uid} (PharmCompounding)
 //   pharmqbank -> Firestore pharmqbank_entitlements/{uid} (PharmacyQBank, pharmacyqbank.com)
 //                 per-bank passes: one doc per user, one nested field per bank
 const PRICES = {
@@ -75,6 +76,9 @@ const PRICES = {
   // PharmLaw (pharmacy law / MPJE)
   "price_1UpV2PRpvhB9DoxSIyfrXiqN": { app: "pharmlaw", planType: "semester" },
   "price_1UpV2yRpvhB9DoxSH57kxfgL": { app: "pharmlaw", planType: "lifetime" },
+  // PharmCompounding
+  "price_1UqE8SRpvhB9DoxSpoTp3prG": { app: "pharmcompounding", planType: "semester" },
+  "price_1UqE91RpvhB9DoxSltBK3mZh": { app: "pharmcompounding", planType: "lifetime" },
   // PharmacyQBank sells per-bank passes, so each price also names its bank.
   // "all" is the all-access bundle. Terms are semester (6mo) and annual (12mo).
   "price_1UWLPtRpvhB9DoxSwr6sWIjl": { app: "pharmqbank", bank: "dosage", planType: "semester" },
@@ -167,6 +171,12 @@ const APPS = {
     successUrl:
       "https://www.pharmdigit.com/pharmlaw/?pt_checkout=success&session_id={CHECKOUT_SESSION_ID}",
     cancelUrl: "https://www.pharmdigit.com/pharmlaw/?pt_checkout=cancel",
+  },
+  pharmcompounding: {
+    collection: "pharmcompounding_entitlements",
+    successUrl:
+      "https://www.pharmdigit.com/pharmcompounding/?pt_checkout=success&session_id={CHECKOUT_SESSION_ID}",
+    cancelUrl: "https://www.pharmdigit.com/pharmcompounding/?pt_checkout=cancel",
   },
   pharmqbank: {
     collection: "pharmqbank_entitlements",
@@ -464,6 +474,7 @@ const APP_ALIASES = {
   pharmactionadvanced: "pharmactionadv", pharmactionadv: "pharmactionadv",
   actionadvanced: "pharmactionadv", advanced: "pharmactionadv",
   pharmlaw: "pharmlaw", law: "pharmlaw", mpje: "pharmlaw",
+  pharmcompounding: "pharmcompounding", compounding: "pharmcompounding",
 };
 
 class BetaError extends Error {
