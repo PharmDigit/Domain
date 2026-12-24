@@ -26,8 +26,6 @@ const STRIPE_WEBHOOK_SECRET = defineSecret("STRIPE_WEBHOOK_SECRET");
 //   pharmcrush -> Firestore pharmcrush_entitlements/{uid} (PharmCrush game, top300medications.com)
 //   pharmbiochem -> Firestore pharmbiochem_entitlements/{uid} (PharmBiochem)
 //   pharmactionadv -> Firestore pharmactionadv_entitlements/{uid} (PharmAction Advanced)
-//   pharmlaw  -> Firestore pharmlaw_entitlements/{uid}  (PharmLaw, pharmacy law / MPJE)
-//   pharmcompounding -> Firestore pharmcompounding_entitlements/{uid} (PharmCompounding)
 //   pharmqbank -> Firestore pharmqbank_entitlements/{uid} (PharmacyQBank, pharmacyqbank.com)
 //                 per-bank passes: one doc per user, one nested field per bank
 // Older prices stay in this list so past purchases and late webhook retries keep working.
@@ -194,11 +192,11 @@ const APPS = {
       "https://www.pharmdigit.com/pharmbiochem/?pt_checkout=success&session_id={CHECKOUT_SESSION_ID}",
     cancelUrl: "https://www.pharmdigit.com/pharmbiochem/?pt_checkout=cancel",
   },
-  pharmactionadv: {
-    collection: "pharmactionadv_entitlements",
+  pharmcompounding: {
+    collection: "pharmcompounding_entitlements",
     successUrl:
-      "https://www.pharmdigit.com/pharmaction-advanced/?pt_checkout=success&session_id={CHECKOUT_SESSION_ID}",
-    cancelUrl: "https://www.pharmdigit.com/pharmaction-advanced/?pt_checkout=cancel",
+      "https://www.pharmdigit.com/pharmcompounding/?pt_checkout=success&session_id={CHECKOUT_SESSION_ID}",
+    cancelUrl: "https://www.pharmdigit.com/pharmcompounding/?pt_checkout=cancel",
   },
   pharmlaw: {
     collection: "pharmlaw_entitlements",
@@ -206,11 +204,11 @@ const APPS = {
       "https://www.pharmdigit.com/pharmlaw/?pt_checkout=success&session_id={CHECKOUT_SESSION_ID}",
     cancelUrl: "https://www.pharmdigit.com/pharmlaw/?pt_checkout=cancel",
   },
-  pharmcompounding: {
-    collection: "pharmcompounding_entitlements",
+  pharmactionadv: {
+    collection: "pharmactionadv_entitlements",
     successUrl:
-      "https://www.pharmdigit.com/pharmcompounding/?pt_checkout=success&session_id={CHECKOUT_SESSION_ID}",
-    cancelUrl: "https://www.pharmdigit.com/pharmcompounding/?pt_checkout=cancel",
+      "https://www.pharmdigit.com/pharmaction-advanced/?pt_checkout=success&session_id={CHECKOUT_SESSION_ID}",
+    cancelUrl: "https://www.pharmdigit.com/pharmaction-advanced/?pt_checkout=cancel",
   },
   pharmqbank: {
     collection: "pharmqbank_entitlements",
@@ -565,8 +563,8 @@ const APP_ALIASES = {
   biochemistry: "pharmbiochem",
   pharmactionadvanced: "pharmactionadv", pharmactionadv: "pharmactionadv",
   actionadvanced: "pharmactionadv", advanced: "pharmactionadv",
-  pharmlaw: "pharmlaw", law: "pharmlaw", mpje: "pharmlaw",
   pharmcompounding: "pharmcompounding", compounding: "pharmcompounding",
+  pharmlaw: "pharmlaw", law: "pharmlaw", mpje: "pharmlaw",
 };
 
 class BetaError extends Error {
@@ -614,26 +612,34 @@ exports.redeemBetaCode = onRequest(
         const c = codeDoc.data();
         const now = new Date();
 
+        // yaokao.org names itself, so a code that does not include it is refused
+        // without being used up, and an account that redeemed the code before it
+        // opened every subject can claim them, until its original end date.
+        const site = req.body && req.body.app === "yaokao" ? "yaokao" : null;
+        const already = await tx.get(redemptionRef);
+        const firstExpiry = already.exists ? toDate(already.data().expiresAt) : null;
+        const again = Boolean(site && firstExpiry && firstExpiry > now);
+
         const redeemBy = toDate(c.redeemBy);
-        if (redeemBy && redeemBy < now) {
+        if (!again && redeemBy && redeemBy < now) {
           throw new BetaError(410, "This beta code has expired.");
         }
         const used = Number(c.redeemedCount) || 0;
-        if (typeof c.maxRedemptions === "number" && used >= c.maxRedemptions) {
+        if (!again && typeof c.maxRedemptions === "number" && used >= c.maxRedemptions) {
           throw new BetaError(410, "This beta code has reached its limit.");
         }
 
-        const already = await tx.get(redemptionRef);
-        if (already.exists) {
-          const prev = toDate(already.data().expiresAt);
-          throw new BetaError(
+        const usedError = () => {
+          const prev = firstExpiry;
+          return new BetaError(
             409,
             "You have already redeemed this code" +
               (prev ? ". Your beta access runs until " + prev.toISOString().slice(0, 10) + "." : ".")
           );
-        }
+        };
+        if (already.exists && !again) throw usedError();
 
-        const apps = Array.from(
+        let apps = Array.from(
           new Set(
             (Array.isArray(c.appIds) ? c.appIds : [])
               .map((a) => APP_ALIASES[String(a).toLowerCase().replace(/[^a-z]/g, "")])
@@ -644,8 +650,15 @@ exports.redeemBetaCode = onRequest(
           throw new BetaError(500, "This beta code is not set up correctly. Please contact support@pharmdigit.com.");
         }
 
+        if (site && !apps.includes(site)) {
+          throw new BetaError(422, "This code does not include this site.");
+        }
+        if (again) apps = [site];
+
         const days = Math.min(Math.max(Number(c.durationDays) || 60, 1), 366);
-        const expiresAt = new Date(now.getTime() + days * 86400000);
+        const expiresAt = again
+          ? firstExpiry
+          : new Date(now.getTime() + days * 86400000);
 
         // Read every entitlement before writing anything (transaction rule).
         const refs = apps.map((a) => db.collection(APPS[a].collection).doc(uid));
@@ -677,6 +690,14 @@ exports.redeemBetaCode = onRequest(
           );
           granted.push(apps[i]);
         });
+
+        if (again) {
+          if (!granted.length) throw usedError();
+          tx.update(redemptionRef, {
+            granted: Array.from(new Set([...(already.data().granted || []), ...granted])),
+          });
+          return { expiresAt: expiresAt.getTime(), days, granted, kept };
+        }
 
         tx.set(redemptionRef, {
           uid,
