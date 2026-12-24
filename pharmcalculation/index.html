@@ -21,7 +21,7 @@
 <meta name="twitter:title" content="PharmCalculation | Pharmacy Calculations Practice for PharmD Students">
 <meta name="twitter:description" content="Guided lessons, 1,288 practice questions, flashcards, exams and Homework built from your mistakes. Start with 50 free questions.">
 <meta name="twitter:image" content="https://www.pharmdigit.com/images/og-pharmcalculation.jpg">
-<script type="application/ld+json">{"@context":"https://schema.org","@type":"WebApplication","name":"PharmCalculation","url":"https://www.pharmdigit.com/pharmcalculation/","applicationCategory":"EducationalApplication","operatingSystem":"Any (web browser)","description":"Pharmacy calculations study trainer for PharmD students: guided lessons, practice questions, flashcards, exams and homework from recent mistakes.","image":"https://www.pharmdigit.com/images/pharmcalculation-icon.png","inLanguage":"en","audience":{"@type":"EducationalAudience","educationalRole":"student"},"offers":[{"@type":"Offer","name":"Free trial - 50 questions","price":"0","priceCurrency":"USD"},{"@type":"Offer","name":"Semester Pass (6 months)","price":"14.99","priceCurrency":"USD"},{"@type":"Offer","name":"Lifetime Pass","price":"29.99","priceCurrency":"USD"}],"publisher":{"@type":"Organization","name":"PharmDigit Technologies Inc.","url":"https://www.pharmdigit.com/"}}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"WebApplication","name":"PharmCalculation","url":"https://www.pharmdigit.com/pharmcalculation/","applicationCategory":"EducationalApplication","operatingSystem":"Any (web browser)","description":"Pharmacy calculations study trainer for PharmD students: guided lessons, practice questions, flashcards, exams and homework from recent mistakes.","image":"https://www.pharmdigit.com/images/pharmcalculation-icon.png","inLanguage":"en","audience":{"@type":"EducationalAudience","educationalRole":"student"},"offers":[{"@type":"Offer","name":"Free trial - 50 questions","price":"0","priceCurrency":"USD"},{"@type":"Offer","name":"Semester Pass (6 months)","price":"29.99","priceCurrency":"USD"},{"@type":"Offer","name":"Lifetime Pass","price":"59.99","priceCurrency":"USD"}],"publisher":{"@type":"Organization","name":"PharmDigit Technologies Inc.","url":"https://www.pharmdigit.com/"}}</script>
 <meta name="theme-color" content="#0a4a40">
 <style>
 :root{
@@ -861,7 +861,7 @@ window.PDX = window.PDX || (function () {
     if (o.onRefresh && (o.state === 'error' || o.state === 'checking')) acts.push({ label: 'Check my pass again', ghost: true, onClick: function () { o.onRefresh(); } });
     acts.push({ label: 'Sign out', id: 'pdx-signout', onClick: function () { close(); o.onSignOut(); } });
     openAccount({ title: 'Your account', email: o.email, status: o.status, actions: acts,
-      note: o.note || 'Your pass is saved to your account and works on any device where you sign in. Each PharmDigit app is purchased separately; beta codes unlock all five.',
+      note: o.note || 'Your pass is saved to your account and works on any device where you sign in. Each PharmDigit app has its own pass, or get all 10 apps with the PharmDigit Bundle.',
       extraHtml: (o.extraHtml || '') + (window.PDXV ? PDXV.accountHtml() : ''),
       onMount: function (b) { if (o.onMount) o.onMount(b); if (window.PDXV) PDXV.bindAccount(b); } });
   }
@@ -1442,8 +1442,8 @@ const ACCESS_CONFIG = {
   freeQuestions: 50,            // answered without an account
   termsVersion: 'draft-1',      // stored with each purchase consent
   plans: [
-    { id: 'semester', name: 'Semester Pass', price: 14.99, months: 6, short: '6 months', blurb: 'Full access for six months from the day you buy it.' },
-    { id: 'lifetime', name: 'Lifetime Pass', price: 29.99, months: null, short: 'Lifetime', blurb: 'Full access with no end date, including future updates.' }
+    { id: 'semester', name: 'Semester Pass', price: 29.99, months: 6, short: '6 months', blurb: 'Full access for six months from the day you buy it.' },
+    { id: 'lifetime', name: 'Lifetime Pass', price: 59.99, months: null, short: 'Lifetime', blurb: 'Full access with no end date, including future updates.' }
   ],
   firebaseSdkVersion: '10.12.2',
   firebase: {                   // web app config: public by design. Security comes from Firebase rules, not from hiding these values.
@@ -1459,7 +1459,7 @@ const ACCESS_CONFIG = {
   stripe: {
     // HTTPS function that verifies the Firebase ID token and returns { url } for a Stripe Checkout Session (see pharmcalc-functions.js).
     checkoutEndpoint: 'https://createcheckoutsession-py7rz4z5bq-uc.a.run.app',
-    priceIds: { semester: 'price_1UngvjRpvhB9DoxSuajXpsaV', lifetime: 'price_1UngwsRpvhB9DoxSOPHs0jPh' }   // public identifiers; the server holds the same map and never trusts the client
+    priceIds: { semester: 'price_1UqGN8RpvhB9DoxS7zoCUHAL', lifetime: 'price_1UqGNlRpvhB9DoxSKCCTGjgj' }   // public identifiers; the server holds the same map and never trusts the client
   }
 };
 const BETA_PLAN = { id: 'beta', name: 'Beta access', price: 0, months: 2, short: '2 months', blurb: 'Free beta access from a beta code.' };
@@ -1969,7 +1969,7 @@ function viewPlans() {
   const paid = /\/plans\/paid$/.test(location.hash) && !Access.hasPass();
   if (paid) { Access._awaitPaid = true; if (!Access._poll) { let n = 0; Access._poll = setInterval(() => { if (!Access._awaitPaid || Access.hasPass() || ++n > 30) { clearInterval(Access._poll); Access._poll = null; return; } Access.recheck(true); }, 4000); } }
   mount((paid ? '<div class="accessbar"><span>Confirming your payment. Your pass appears here in a moment. If it does not, open Account and choose Restore purchase.</span></div>' : '') + '<div class="pagehead"><div><h1>Choose your plan</h1><p>' + esc(Access.statusLine()) + '.</p></div></div>' + signin +
-    '<div class="plans">' + cards + '</div>' + beta + free +
+    '<div class="plans">' + cards + '</div>' + '<p class="small" style="text-align:center">Studying more than one subject? The <b>PharmDigit Bundle</b> unlocks all 10 PharmDigit apps: $99.99 for 6 months or $199.99 for lifetime access. <a href="/?go=bundle">See the bundle</a></p>' + beta + free +
     '<p class="tiny muted">Prices in US dollars. Payments will be handled by Stripe. Access is tied to your account. For education only; not for patient care.</p>', 'home', 'Plans');
 }
 

@@ -26,11 +26,13 @@ const STRIPE_WEBHOOK_SECRET = defineSecret("STRIPE_WEBHOOK_SECRET");
 //   pharmcrush -> Firestore pharmcrush_entitlements/{uid} (PharmCrush game, top300medications.com)
 //   pharmbiochem -> Firestore pharmbiochem_entitlements/{uid} (PharmBiochem)
 //   pharmactionadv -> Firestore pharmactionadv_entitlements/{uid} (PharmAction Advanced)
-//   pharmlaw  -> Firestore pharmlaw_entitlements/{uid}  (PharmLaw, pharmacy law / MPJE)
-//   pharmcompounding -> Firestore pharmcompounding_entitlements/{uid} (PharmCompounding)
 //   pharmqbank -> Firestore pharmqbank_entitlements/{uid} (PharmacyQBank, pharmacyqbank.com)
 //                 per-bank passes: one doc per user, one nested field per bank
+// Older prices stay in this list so past purchases and late webhook retries keep working.
 const PRICES = {
+  // PharmDigit Bundle: all 10 pharmdigit.com apps
+  "price_1UqGYiRpvhB9DoxSSJJB2sxK": { app: "bundle", planType: "semester" }, // $99.99
+  "price_1UqGZORpvhB9DoxS9wSFWMHB": { app: "bundle", planType: "lifetime" }, // $199.99
   // 药考题铺 (pharmdigit.com/yaokao/): 药学专业知识（二）, 12 months
   "price_1Umx7PRpvhB9DoxSLLLMdD5P": { app: "yaokao", bank: "y2", planType: "annual" },
   // 药学专业知识（一）, 12 months
@@ -44,23 +46,33 @@ const PRICES = {
   // PharmDosage Q-Bank (unchanged)
   "price_1UO8biRpvhB9DoxSXlzJDynA": { app: "qbank", planType: "semester" },
   "price_1UO8c7RpvhB9DoxSkXL2gKFP": { app: "qbank", planType: "lifetime" },
+  "price_1UqGRSRpvhB9DoxS0g63snyO": { app: "qbank", planType: "semester" }, // $29.99 (Dec 2026)
+  "price_1UqGS2RpvhB9DoxS69KZbg9e": { app: "qbank", planType: "lifetime" }, // $59.99 (Dec 2026)
   // PharmCalculation
   "price_1UQD4fRpvhB9DoxSCImf37ZJ": { app: "pharmcalc", planType: "semester" },
   "price_1UQD50RpvhB9DoxSub7bPaWY": { app: "pharmcalc", planType: "lifetime" },
   "price_1UngvjRpvhB9DoxSuajXpsaV": { app: "pharmcalc", planType: "semester" },
   "price_1UngwsRpvhB9DoxSOPHs0jPh": { app: "pharmcalc", planType: "lifetime" },
+  "price_1UqGN8RpvhB9DoxS7zoCUHAL": { app: "pharmcalc", planType: "semester" }, // $29.99 (Dec 2026)
+  "price_1UqGNlRpvhB9DoxSKCCTGjgj": { app: "pharmcalc", planType: "lifetime" }, // $59.99 (Dec 2026)
   // PharmPK
   "price_1UQD5NRpvhB9DoxStncvt7Bd": { app: "pharmpk", planType: "semester" },
   "price_1UQD5fRpvhB9DoxStv3S00pY": { app: "pharmpk", planType: "lifetime" },
+  "price_1UqGShRpvhB9DoxSzsCShnPp": { app: "pharmpk", planType: "semester" }, // $29.99 (Dec 2026)
+  "price_1UqGTMRpvhB9DoxSsO1mzaaC": { app: "pharmpk", planType: "lifetime" }, // $59.99 (Dec 2026)
   // PharmRx
   "price_1URIjQRpvhB9DoxSnUD9gyFK": { app: "pharmrx", planType: "semester" },
   "price_1URIkzRpvhB9DoxSx5dFGyK4": { app: "pharmrx", planType: "lifetime" },
   // PharmTherapy
   "price_1USnWTRpvhB9DoxS6JilWji8": { app: "pharmtherapy", planType: "semester" },
   "price_1USnX3RpvhB9DoxSv49L4tEH": { app: "pharmtherapy", planType: "lifetime" },
+  "price_1UqGV1RpvhB9DoxSNEdPPQ5K": { app: "pharmtherapy", planType: "semester" }, // $29.99 (Dec 2026)
+  "price_1UqGVYRpvhB9DoxSfPbanMij": { app: "pharmtherapy", planType: "lifetime" }, // $59.99 (Dec 2026)
   // PharmAction (Principles of Drug Action)
   "price_1UT5uhRpvhB9DoxSAmb0fJGr": { app: "pharmaction", planType: "semester" },
   "price_1UT5vPRpvhB9DoxS7590Eehi": { app: "pharmaction", planType: "lifetime" },
+  "price_1UqGWeRpvhB9DoxS0nJKjgvO": { app: "pharmaction", planType: "semester" }, // $29.99 (Dec 2026)
+  "price_1UqGWCRpvhB9DoxShwjFyz2s": { app: "pharmaction", planType: "lifetime" }, // $59.99 (Dec 2026)
   // PharmCrush (top300medications.com)
   "price_1UUvQGRpvhB9DoxSYlaYrZs9": { app: "pharmcrush", planType: "semester" },
   "price_1UUvQqRpvhB9DoxSxuBaTJmO": { app: "pharmcrush", planType: "lifetime" },
@@ -70,15 +82,23 @@ const PRICES = {
   // PharmBiochem
   "price_1UaMe4RpvhB9DoxSmaZJfO1s": { app: "pharmbiochem", planType: "semester" },
   "price_1UaMfZRpvhB9DoxSxaA5J3x1": { app: "pharmbiochem", planType: "lifetime" },
+  "price_1UqGQVRpvhB9DoxStQ1jYML1": { app: "pharmbiochem", planType: "semester" }, // $29.99 (Dec 2026)
+  "price_1UqGPuRpvhB9DoxSeDB5sIbJ": { app: "pharmbiochem", planType: "lifetime" }, // $59.99 (Dec 2026)
   // PharmAction Advanced
   "price_1UaMgpRpvhB9DoxSBx6xaV2S": { app: "pharmactionadv", planType: "semester" },
   "price_1UaMiDRpvhB9DoxSnH1sGTmW": { app: "pharmactionadv", planType: "lifetime" },
+  "price_1UqGPJRpvhB9DoxS6zFa00gM": { app: "pharmactionadv", planType: "semester" }, // $29.99 (Dec 2026)
+  "price_1UqGOWRpvhB9DoxS2M9jZxaU": { app: "pharmactionadv", planType: "lifetime" }, // $59.99 (Dec 2026)
   // PharmLaw (pharmacy law / MPJE)
   "price_1UpV2PRpvhB9DoxSIyfrXiqN": { app: "pharmlaw", planType: "semester" },
   "price_1UpV2yRpvhB9DoxSH57kxfgL": { app: "pharmlaw", planType: "lifetime" },
+  "price_1UqGMbRpvhB9DoxS5dXGXI3J": { app: "pharmlaw", planType: "semester" }, // $29.99 (Dec 2026)
+  "price_1UqGM5RpvhB9DoxSwMSzrcrd": { app: "pharmlaw", planType: "lifetime" }, // $59.99 (Dec 2026)
   // PharmCompounding
   "price_1UqE8SRpvhB9DoxSpoTp3prG": { app: "pharmcompounding", planType: "semester" },
   "price_1UqE91RpvhB9DoxSltBK3mZh": { app: "pharmcompounding", planType: "lifetime" },
+  "price_1UqGJHRpvhB9DoxSV8No83Ux": { app: "pharmcompounding", planType: "semester" }, // $29.99 (Dec 2026)
+  "price_1UqGIRRpvhB9DoxSrkQi8ziE": { app: "pharmcompounding", planType: "lifetime" }, // $59.99 (Dec 2026)
   // PharmacyQBank sells per-bank passes, so each price also names its bank.
   // "all" is the all-access bundle. Terms are semester (6mo) and annual (12mo).
   "price_1UWLPtRpvhB9DoxSwr6sWIjl": { app: "pharmqbank", bank: "dosage", planType: "semester" },
@@ -105,7 +125,19 @@ const PRICES = {
   "price_1UpXI2RpvhB9DoxS7z0W7yXR": { app: "pharmqbank", bank: "all", planType: "annual" },
 };
 
+// Apps unlocked by the PharmDigit Bundle.
+const BUNDLE_APPS = [
+  "qbank", "pharmcalc", "pharmbiochem", "pharmaction", "pharmactionadv",
+  "pharmpk", "pharmtherapy", "pharmcompounding", "pharmlaw", "pharmrx",
+];
+
 const APPS = {
+  // No collection of its own: the webhook writes to each app in BUNDLE_APPS.
+  bundle: {
+    successUrl:
+      "https://www.pharmdigit.com/?bundle=success&session_id={CHECKOUT_SESSION_ID}",
+    cancelUrl: "https://www.pharmdigit.com/?bundle=cancelled",
+  },
   yaokao: {
     collection: "yaokao_entitlements",
     betaField: "all",
@@ -160,11 +192,11 @@ const APPS = {
       "https://www.pharmdigit.com/pharmbiochem/?pt_checkout=success&session_id={CHECKOUT_SESSION_ID}",
     cancelUrl: "https://www.pharmdigit.com/pharmbiochem/?pt_checkout=cancel",
   },
-  pharmactionadv: {
-    collection: "pharmactionadv_entitlements",
+  pharmcompounding: {
+    collection: "pharmcompounding_entitlements",
     successUrl:
-      "https://www.pharmdigit.com/pharmaction-advanced/?pt_checkout=success&session_id={CHECKOUT_SESSION_ID}",
-    cancelUrl: "https://www.pharmdigit.com/pharmaction-advanced/?pt_checkout=cancel",
+      "https://www.pharmdigit.com/pharmcompounding/?pt_checkout=success&session_id={CHECKOUT_SESSION_ID}",
+    cancelUrl: "https://www.pharmdigit.com/pharmcompounding/?pt_checkout=cancel",
   },
   pharmlaw: {
     collection: "pharmlaw_entitlements",
@@ -172,11 +204,11 @@ const APPS = {
       "https://www.pharmdigit.com/pharmlaw/?pt_checkout=success&session_id={CHECKOUT_SESSION_ID}",
     cancelUrl: "https://www.pharmdigit.com/pharmlaw/?pt_checkout=cancel",
   },
-  pharmcompounding: {
-    collection: "pharmcompounding_entitlements",
+  pharmactionadv: {
+    collection: "pharmactionadv_entitlements",
     successUrl:
-      "https://www.pharmdigit.com/pharmcompounding/?pt_checkout=success&session_id={CHECKOUT_SESSION_ID}",
-    cancelUrl: "https://www.pharmdigit.com/pharmcompounding/?pt_checkout=cancel",
+      "https://www.pharmdigit.com/pharmaction-advanced/?pt_checkout=success&session_id={CHECKOUT_SESSION_ID}",
+    cancelUrl: "https://www.pharmdigit.com/pharmaction-advanced/?pt_checkout=cancel",
   },
   pharmqbank: {
     collection: "pharmqbank_entitlements",
@@ -248,6 +280,20 @@ exports.createCheckoutSession = onRequest(
         return res.status(400).json({
           error: "Invalid product price.",
         });
+      }
+
+      // Do not sell the bundle to someone who already owns all 10 apps for life.
+      if (product.app === "bundle") {
+        const docs = await Promise.all(
+          BUNDLE_APPS.map((a) =>
+            db.collection(APPS[a].collection).doc(decoded.uid).get()
+          )
+        );
+        if (docs.every((d) => d.exists && d.data().planType === "lifetime")) {
+          return res.status(409).json({
+            error: "You already have lifetime access to all 10 apps. No payment is needed.",
+          });
+        }
       }
 
       const stripe = new Stripe(STRIPE_SECRET_KEY.value());
@@ -341,6 +387,50 @@ exports.stripeWebhook = onRequest(
       }
 
       const eventRef = db.collection("stripeWebhookEvents").doc(event.id);
+
+      // PharmDigit Bundle: unlock every app in one transaction. Lifetime passes
+      // are left alone, and a semester bundle adds 6 months to any time left.
+      if (product.app === "bundle") {
+        await db.runTransaction(async (transaction) => {
+          const eventDoc = await transaction.get(eventRef);
+          if (eventDoc.exists) return;
+
+          // Read everything before writing anything (transaction rule).
+          const refs = BUNDLE_APPS.map((a) =>
+            db.collection(APPS[a].collection).doc(uid)
+          );
+          const docs = [];
+          for (const ref of refs) docs.push(await transaction.get(ref));
+
+          const now = new Date();
+          docs.forEach((doc, i) => {
+            const existing = doc.exists ? doc.data() : {};
+            if (existing.planType === "lifetime") return;
+
+            let expiresAt = null;
+            if (planType !== "lifetime") {
+              const current =
+                existing.expiresAt && typeof existing.expiresAt.toDate === "function"
+                  ? existing.expiresAt.toDate()
+                  : null;
+              expiresAt = Timestamp.fromDate(
+                addCalendarMonths(current && current > now ? current : now, 6)
+              );
+            }
+            transaction.set(
+              refs[i],
+              { planType, expiresAt, updatedAt: FieldValue.serverTimestamp() },
+              { merge: true }
+            );
+          });
+
+          transaction.set(eventRef, {
+            processedAt: FieldValue.serverTimestamp(),
+          });
+        });
+        return res.status(200).send("Payment processed.");
+      }
+
       // The price (not client data) decides which app is unlocked.
       const entitlementRef = db
         .collection(APPS[product.app].collection)
@@ -473,8 +563,8 @@ const APP_ALIASES = {
   biochemistry: "pharmbiochem",
   pharmactionadvanced: "pharmactionadv", pharmactionadv: "pharmactionadv",
   actionadvanced: "pharmactionadv", advanced: "pharmactionadv",
-  pharmlaw: "pharmlaw", law: "pharmlaw", mpje: "pharmlaw",
   pharmcompounding: "pharmcompounding", compounding: "pharmcompounding",
+  pharmlaw: "pharmlaw", law: "pharmlaw", mpje: "pharmlaw",
 };
 
 class BetaError extends Error {
@@ -522,26 +612,34 @@ exports.redeemBetaCode = onRequest(
         const c = codeDoc.data();
         const now = new Date();
 
+        // yaokao.org names itself, so a code that does not include it is refused
+        // without being used up, and an account that redeemed the code before it
+        // opened every subject can claim them, until its original end date.
+        const site = req.body && req.body.app === "yaokao" ? "yaokao" : null;
+        const already = await tx.get(redemptionRef);
+        const firstExpiry = already.exists ? toDate(already.data().expiresAt) : null;
+        const again = Boolean(site && firstExpiry && firstExpiry > now);
+
         const redeemBy = toDate(c.redeemBy);
-        if (redeemBy && redeemBy < now) {
+        if (!again && redeemBy && redeemBy < now) {
           throw new BetaError(410, "This beta code has expired.");
         }
         const used = Number(c.redeemedCount) || 0;
-        if (typeof c.maxRedemptions === "number" && used >= c.maxRedemptions) {
+        if (!again && typeof c.maxRedemptions === "number" && used >= c.maxRedemptions) {
           throw new BetaError(410, "This beta code has reached its limit.");
         }
 
-        const already = await tx.get(redemptionRef);
-        if (already.exists) {
-          const prev = toDate(already.data().expiresAt);
-          throw new BetaError(
+        const usedError = () => {
+          const prev = firstExpiry;
+          return new BetaError(
             409,
             "You have already redeemed this code" +
               (prev ? ". Your beta access runs until " + prev.toISOString().slice(0, 10) + "." : ".")
           );
-        }
+        };
+        if (already.exists && !again) throw usedError();
 
-        const apps = Array.from(
+        let apps = Array.from(
           new Set(
             (Array.isArray(c.appIds) ? c.appIds : [])
               .map((a) => APP_ALIASES[String(a).toLowerCase().replace(/[^a-z]/g, "")])
@@ -552,8 +650,15 @@ exports.redeemBetaCode = onRequest(
           throw new BetaError(500, "This beta code is not set up correctly. Please contact support@pharmdigit.com.");
         }
 
+        if (site && !apps.includes(site)) {
+          throw new BetaError(422, "This code does not include this site.");
+        }
+        if (again) apps = [site];
+
         const days = Math.min(Math.max(Number(c.durationDays) || 60, 1), 366);
-        const expiresAt = new Date(now.getTime() + days * 86400000);
+        const expiresAt = again
+          ? firstExpiry
+          : new Date(now.getTime() + days * 86400000);
 
         // Read every entitlement before writing anything (transaction rule).
         const refs = apps.map((a) => db.collection(APPS[a].collection).doc(uid));
@@ -585,6 +690,14 @@ exports.redeemBetaCode = onRequest(
           );
           granted.push(apps[i]);
         });
+
+        if (again) {
+          if (!granted.length) throw usedError();
+          tx.update(redemptionRef, {
+            granted: Array.from(new Set([...(already.data().granted || []), ...granted])),
+          });
+          return { expiresAt: expiresAt.getTime(), days, granted, kept };
+        }
 
         tx.set(redemptionRef, {
           uid,
