@@ -7270,7 +7270,7 @@ const PB_CONFIG = {
   // the createCheckoutSession PRICES map, mapped to app 'pharmbiochem'.
   checkoutEndpoint: 'https://createcheckoutsession-py7rz4z5bq-uc.a.run.app',
   betaEndpoint: 'https://us-central1-pharmdosage.cloudfunctions.net/redeemBetaCode',
-  prices: { semester: 'price_1UqGQVRpvhB9DoxStQ1jYML1', lifetime: 'price_1UqGPuRpvhB9DoxSeDB5sIbJ' },
+  prices: { semester: 'price_1UqGQVRpvhB9DoxStQ1jYML1', lifetime: 'price_1UqGPuRpvhB9DoxSeDB5sIbJ', bundle_semester: 'price_1UqGYiRpvhB9DoxSSJJB2sxK', bundle_lifetime: 'price_1UqGZORpvhB9DoxS9wSFWMHB' },
   entitlementCollection: 'pharmbiochem_entitlements',
   testMode: false,                  // false = real Firebase sign-in and Stripe checkout. Set true to simulate everything offline.
   devUnlockAll: false,              // DEVELOPMENT ONLY: unlocks every chapter. Ignored automatically when testMode is false.
@@ -7283,7 +7283,9 @@ const PB_CONFIG = {
 };
 const PB_PLANS = {
   semester: { name: 'Semester Pass', price: '$29.99', cents: 2999, term: '6 months of full access from the purchase date', months: 6 },
-  lifetime: { name: 'Lifetime Pass', price: '$59.99', cents: 5999, term: 'Permanent access, including future updates and new modules' }
+  lifetime: { name: 'Lifetime Pass', price: '$59.99', cents: 5999, term: 'Permanent access, including future updates and new modules' },
+  bundle_semester: { name: 'PharmDigit Semester Bundle', price: '$99.99', cents: 9999, term: 'all 10 apps for 6 months', months: 6 },
+  bundle_lifetime: { name: 'PharmDigit Lifetime Bundle', price: '$199.99', cents: 19999, term: 'all 10 apps, no expiration' }
 };
 
 const PBX = (function () {
@@ -7499,7 +7501,7 @@ const PBX = (function () {
         <div class="spread"><span class="eyebrow">${p.name}</span>${k === 'lifetime' ? '<span class="status ok">Best value</span>' : ''}</div>
         <span class="price">${p.price}</span><span class="small muted">One-time payment · ${k === 'semester' ? '6 months from purchase' : 'no expiration'}</span>
         <ul class="pit plist">${FEATURES().map(f => `<li>${f}</li>`).join('')}${k === 'lifetime' ? '<li>All future PharmBiochem updates</li>' : ''}</ul>
-        <button class="btn ${k === 'lifetime' ? 'primary' : ''}" data-buy="${k}" ${life ? 'disabled' : ''}>${lbl}</button></div>`; }).join('')}</div>`;
+        <button class="btn ${k === 'lifetime' ? 'primary' : ''}" data-buy="${k}" ${life ? 'disabled' : ''}>${lbl}</button></div>`; }).join('')}<div class="plan best" style="grid-column:1/-1"><div class="spread"><span class="eyebrow">PharmDigit Bundle</span><span class="status ok">All 10 apps</span></div><div class="price">$99.99 <span class="small muted">6 months</span> &nbsp;or&nbsp; $199.99 <span class="small muted">lifetime</span></div><div class="small muted">One-time payment · unlocks PharmDosage, PharmCalculation, PharmBiochem, PharmAction, PharmAction Advanced, PharmPK, PharmTherapy, PharmCompounding, PharmLaw and PharmRx</div><div class="row" style="margin-top:8px"><button class="btn" data-buy="bundle_semester">Choose Semester Bundle</button><button class="btn primary" data-buy="bundle_lifetime">Choose Lifetime Bundle</button></div></div></div>`;
   }
   function freeList() { return `<p class="small muted"><b>Free without a pass:</b> ${esc(freeNames())}, including their study guides, questions and clinical cases; the study plan; the User Manual; and performance tracking.</p>`; }
 
@@ -7508,7 +7510,7 @@ const PBX = (function () {
       ${note ? `<p class="small">${esc(note)}</p>` : ''}
       ${statusLine()}
       ${planCards(sel)}
-      <p class="small" style="text-align:center">Studying more than one subject? The <b>PharmDigit Bundle</b> unlocks all 10 PharmDigit apps: $99.99 for 6 months or $199.99 for lifetime access. <a href="/?go=bundle">See the bundle</a></p>
+      <p class="small muted"><b>About the bundle:</b> it does not include PharmacyQBank, PharmCrush or apps released later. The Semester Bundle adds 6 months to any time you already have left, and lifetime passes you already own are unchanged. Sign in to each app with the same account.</p>
       ${freeList()}
       ${premium() && !isBeta() ? '' : '<p class="small" style="text-align:center"><button class="btn sm ghost" type="button" data-pt-beta>Have a beta code? Redeem it</button></p>'}
       <label class="pt-consent"><input type="checkbox" id="pt-consent" ${consent ? 'checked' : ''}> <span>I understand PharmBiochem is an educational tool and not treatment guidance, and I agree to the <a href="#" data-legal-go="terms">Terms of Use</a> and <a href="#" data-legal-go="privacy">Privacy Policy</a>.</span></label>
@@ -7532,7 +7534,7 @@ const PBX = (function () {
   async function buy(plan, b) {
     const er = b && $('#pt-err', b);
     if (!consent) { if (er) er.textContent = 'Please tick the box to confirm you agree before continuing.'; const c = b && $('#pt-consent', b); c && c.focus(); return; }
-    if (premium() && ent.plan === 'lifetime') { if (er) er.textContent = 'You already have a Lifetime Pass.'; return; }
+    if (premium() && ent.plan === 'lifetime' && !/^bundle_/.test(plan)) { if (er) er.textContent = 'You already have a Lifetime Pass.'; return; }
     if (!user) { pendingCode = null; pendingPlan = plan; return openAuth('signup', `Create an account or sign in to buy the ${PB_PLANS[plan].name}. Your pass is linked to this account, so it works on any device.`); }
     try { sessionStorage.setItem('pt_before', entKey()); } catch (e) {}
     modal(`<h2 id="ptm-title">Opening secure checkout…</h2><p class="small muted">${PB_PLANS[plan].name} · ${PB_PLANS[plan].price}</p><div class="pt-spin" aria-hidden="true"></div>`, null, { lock: true });
