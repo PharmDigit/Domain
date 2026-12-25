@@ -20879,7 +20879,7 @@ const MANUAL=[
   <h3>Free access</h3><p>Without a pass you can open <b>50 different questions</b> and <b>20 different drugs</b> on each device. The bar at the top of the page shows how many are left. Anything you have already opened stays available, so you can review it as often as you like.</p>
   <h3>Passes</h3><ul><li><b>Semester Pass — $29.99</b>, one-time payment: full access for 6 months from the purchase date. Buying another Semester Pass before it ends adds 6 months to the current end date.</li><li><b>Lifetime Pass — $59.99</b>, one-time payment: full access with no expiration, including future updates.</li></ul><p>A pass unlocks every question and drill, all drugs, mock and diagnostic exams, and every Virtual Pharmacy case.</p>
   <h3>Buying a pass</h3><ol class="steps"><li>Select <b>View plans</b> in the free-access bar or on any locked page. No account is needed to compare plans.</li><li>Choose a pass. If you are not signed in, choose <b>Create a free account</b> or <b>Sign in</b>; your selected pass is kept. Your pass is tied to this account.</li><li>Read the disclaimer, tick the box to accept it and the Terms of Use, then select <b>Agree &amp; continue to checkout</b>.</li><li>Pay on the secure Stripe page. You return to PharmRx and the pass activates within a few seconds.</li></ol>
-  <h3>Beta codes</h3><p>If you received a beta code, select <b>Have a beta code?</b> in the plans window or on a locked page, enter the code, and sign in or create an account. A beta code unlocks PharmDosage, PharmCalculation, PharmPK and PharmRx for a limited time; the end date is shown in your account.</p>
+  <h3>Beta codes</h3><p>If you received a beta code, select <b>Have a beta code?</b> in the plans window or on a locked page, enter the code, and sign in or create an account. A beta code gives free access for a limited time to the apps included with that code; the end date is shown in your account. A beta code is not a coupon code: enter a coupon code in the <b>Discount code</b> box after you choose a plan.</p>
   <h3>Your account</h3><p>Select the account button (<b>Get started</b> when you are signed out; at the bottom of the menu on a computer, top right on a phone) to create an account or sign in, check your pass and its end date, redeem a beta code or sign out. If you already have a PharmDigit account from another app, use the same email and password. Each app’s pass is bought separately.</p>`},
  {id:'faq',icon:'❓',title:'FAQ & troubleshooting',html:`
   <h3>My progress disappeared.</h3><p>Progress lives in the browser you used. It won’t appear on a different device or browser, in a private/incognito window, or after clearing browsing data.</p>
@@ -21328,7 +21328,8 @@ window.PDX = window.PDX || (function () {
     o = o || {};
     modal('beta',
       '<h2 id="pdx-title">Redeem a beta code</h2>' +
-      '<p class="pdx-small">A beta code gives free access to ' + APPS_ALL + ' for a limited time. ' + (o.signedIn ? '' : 'You will create an account or sign in next, so your access works on any device.') + '</p>' +
+      '<p class="pdx-small">A beta code is a special code from PharmDigit that gives you free access for a limited time. Your code decides which apps are included.' + (o.signedIn ? '' : ' You will create an account or sign in next, so your access works on any device.') + '</p>' +
+      '<p class="pdx-small" style="border-left:3px solid #d97706;padding:2px 0 2px 12px;margin:10px 0 14px"><b>This is not a coupon or discount code.</b> To use a coupon code, choose a plan first. You can enter the code in the <b>Discount code</b> box before you enter your payment information.</p>' +
       '<form class="pdx-form" id="pdx-beta" novalidate><div class="pdx-field"><label for="pdx-code">Beta code</label><input id="pdx-code" class="pdx-code" type="text" autocomplete="off" autocapitalize="characters" spellcheck="false" maxlength="40" required></div>' +
       '<p class="pdx-err" id="pdx-berr" role="alert"></p>' +
       '<div class="pdx-row"><button class="pdx-btn primary" type="submit" id="pdx-bgo">' + KEY_IC + (o.signedIn ? 'Redeem code' : 'Continue') + '</button><button class="pdx-btn ghost" type="button" data-pdx-bx>Cancel</button></div></form>',
@@ -21352,7 +21353,7 @@ window.PDX = window.PDX || (function () {
     var kept = res.kept && res.kept.length;
     modal('betadone',
       '<h2 id="pdx-title">Beta access is on</h2>' +
-      '<div class="pdx-fb ok"><span class="ttl">Free access until ' + fmtDate(res.expiresAt) + '</span><span>' + APPS_ALL + ' are unlocked for ' + plural(daysLeft(res.expiresAt), 'day') + '.' + (kept ? ' Apps where you already have a paid pass keep that pass.' : '') + '</span></div>' +
+      '<div class="pdx-fb ok"><span class="ttl">Free access until ' + fmtDate(res.expiresAt) + '</span><span>The apps included with your code are unlocked for ' + plural(daysLeft(res.expiresAt), 'day') + '.' + (kept ? ' Apps where you already have a paid pass keep that pass.' : '') + '</span></div>' +
       '<p class="pdx-small pdx-muted">Your access end date is always shown in Account. When beta access ends, the free questions remain available and you can buy a pass at any time.</p>' +
       '<div class="pdx-row"><button class="pdx-btn primary" type="button" id="pdx-bok">Start studying</button></div>',
       function (b) { $('#pdx-bok', b).addEventListener('click', close); }, { onClose: onDone });

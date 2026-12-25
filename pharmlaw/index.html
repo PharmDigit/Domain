@@ -4361,7 +4361,8 @@ window.PDX = window.PDX || (function () {
     o = o || {};
     modal('beta',
       '<h2 id="pdx-title">Redeem a beta code</h2>' +
-      '<p class="pdx-small">A beta code gives free access to ' + APPS_ALL + ' for a limited time. ' + (o.signedIn ? '' : 'You will create an account or sign in next, so your access works on any device.') + '</p>' +
+      '<p class="pdx-small">A beta code is a special code from PharmDigit that gives you free access for a limited time. Your code decides which apps are included.' + (o.signedIn ? '' : ' You will create an account or sign in next, so your access works on any device.') + '</p>' +
+      '<p class="pdx-small" style="border-left:3px solid #d97706;padding:2px 0 2px 12px;margin:10px 0 14px"><b>This is not a coupon or discount code.</b> To use a coupon code, choose a plan first. You can enter the code in the <b>Discount code</b> box before you enter your payment information.</p>' +
       '<form class="pdx-form" id="pdx-beta" novalidate><div class="pdx-field"><label for="pdx-code">Beta code</label><input id="pdx-code" class="pdx-code" type="text" autocomplete="off" autocapitalize="characters" spellcheck="false" maxlength="40" required></div>' +
       '<p class="pdx-err" id="pdx-berr" role="alert"></p>' +
       '<div class="pdx-row"><button class="pdx-btn primary" type="submit" id="pdx-bgo">' + KEY_IC + (o.signedIn ? 'Redeem code' : 'Continue') + '</button><button class="pdx-btn ghost" type="button" data-pdx-bx>Cancel</button></div></form>',
@@ -4385,7 +4386,7 @@ window.PDX = window.PDX || (function () {
     var kept = res.kept && res.kept.length;
     modal('betadone',
       '<h2 id="pdx-title">Beta access is on</h2>' +
-      '<div class="pdx-fb ok"><span class="ttl">Free access until ' + fmtDate(res.expiresAt) + '</span><span>' + APPS_ALL + ' is unlocked for ' + plural(daysLeft(res.expiresAt), 'day') + '.' + (kept ? ' Apps where you already have a paid pass keep that pass.' : '') + '</span></div>' +
+      '<div class="pdx-fb ok"><span class="ttl">Free access until ' + fmtDate(res.expiresAt) + '</span><span>The apps included with your code are unlocked for ' + plural(daysLeft(res.expiresAt), 'day') + '.' + (kept ? ' Apps where you already have a paid pass keep that pass.' : '') + '</span></div>' +
       '<p class="pdx-small pdx-muted">Your access end date is always shown in Account. When beta access ends, the free questions remain available and you can buy a pass at any time.</p>' +
       '<div class="pdx-row"><button class="pdx-btn primary" type="button" id="pdx-bok">Start studying</button></div>',
       function (b) { $('#pdx-bok', b).addEventListener('click', close); }, { onClose: onDone });
