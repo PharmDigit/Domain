@@ -7529,12 +7529,9 @@ const PBX = (function () {
       <p class="small muted"><b>About the bundle:</b> it does not include PharmacyQBank, PharmCrush or apps released later. The Semester Bundle adds 6 months to any time you already have left, and lifetime passes you already own are unchanged. Sign in to each app with the same account.</p>
       ${freeList()}
       ${premium() && !isBeta() ? '' : '<p class="small" style="text-align:center"><button class="btn sm ghost" type="button" data-pt-beta>Have a beta code? Redeem it</button></p>'}
-      <label class="pt-consent"><input type="checkbox" id="pt-consent" ${consent ? 'checked' : ''}> <span>I understand PharmBiochem is an educational tool and not treatment guidance, and I agree to the <a href="#" data-legal-go="terms">Terms of Use</a> and <a href="#" data-legal-go="privacy">Privacy Policy</a>.</span></label>
       <p class="err" id="pt-err" role="alert"></p>
-      <p class="small muted">Payments are processed securely by Stripe; PharmDigit never sees your card number. A PharmBiochem pass does not unlock other PharmDigit apps. ${TEST ? '<b>Test mode:</b> checkout is simulated and no card is charged.' : ''}</p>`,
+      <p class="small muted">Before checkout you will review and accept the Terms of Use. Payments are processed securely by Stripe; PharmDigit never sees your card number. A PharmBiochem pass does not unlock other PharmDigit apps. ${TEST ? '<b>Test mode:</b> checkout is simulated and no card is charged.' : ''}</p>`,
     b => {
-      $('#pt-consent', b).onchange = e => { consent = e.target.checked; $('#pt-err', b).textContent = ''; };
-      $$('[data-legal-go]', b).forEach(a => a.onclick = e => { e.preventDefault(); closeModal(); window.PB_APP && PB_APP.nav('guide', { sec: a.dataset.legalGo }); });
       $$('[data-buy]', b).forEach(btn => btn.onclick = () => buy(btn.dataset.buy, b));
       bind(b);
     }, { wide: true });
@@ -7549,14 +7546,34 @@ const PBX = (function () {
 
   async function buy(plan, b) {
     const er = b && $('#pt-err', b);
-    if (!consent) { if (er) er.textContent = 'Please tick the box to confirm you agree before continuing.'; const c = b && $('#pt-consent', b); c && c.focus(); return; }
     if (premium() && ent.plan === 'lifetime' && !/^bundle_/.test(plan)) { if (er) er.textContent = 'You already have a Lifetime Pass.'; return; }
     if (!user) { pendingCode = null; pendingPlan = plan; return openAuth('signup', `Create an account or sign in to buy the ${PB_PLANS[plan].name}. Your pass is linked to this account, so it works on any device.`); }
     if (backend.needsVerify && backend.needsVerify()) return openVerify(plan);   // verified email required
+    if (!consent) return openConsent(plan);   // terms are accepted for each purchase, right before checkout
+    consent = false;
     try { sessionStorage.setItem('pt_before', entKey()); } catch (e) {}
     modal(`<h2 id="ptm-title">Opening secure checkout…</h2><p class="small muted">${PB_PLANS[plan].name} · ${PB_PLANS[plan].price}</p><div class="pt-spin" aria-hidden="true"></div>`, null, { lock: true });
     try { await backend.checkout(plan); }
     catch (e) { modal(`<h2 id="ptm-title">Checkout could not start</h2><p class="err">${esc(msgOf(e))}</p><div class="row"><button class="btn primary" id="pt-back">Back to plans</button></div>`, x => $('#pt-back', x).onclick = () => openPlans(plan)); }
+  }
+
+  // ---- confirm the purchase: plan, price and terms, then checkout ----
+  function openConsent(plan) {
+    const p = PB_PLANS[plan], bundle = /^bundle_/.test(plan);
+    modal(`<h2 id="ptm-title">Confirm your purchase</h2>
+      <div class="fb hint"><span class="ttl">${p.name} · ${p.price}</span><span>${bundle ? p.term.charAt(0).toUpperCase() + p.term.slice(1) : p.term}. One-time payment, no automatic renewal.</span></div>
+      <p class="small">Signed in as <b>${esc(user && user.email || 'your account')}</b></p>
+      ${bundle ? '<p class="small muted">The bundle does not include PharmacyQBank, PharmCrush or apps released later. Sign in to each app with this same account.</p>' : ''}
+      <label class="pt-consent"><input type="checkbox" id="pt-consent"> <span>I understand PharmBiochem is an educational tool and not treatment guidance, and I agree to the <a href="#" data-legal-go="terms">Terms of Use</a> and <a href="#" data-legal-go="privacy">Privacy Policy</a>.</span></label>
+      <div class="row"><button class="btn primary" type="button" id="pt-cgo" disabled>Agree &amp; continue to checkout</button><button class="btn" type="button" id="pt-cback">Back to plans</button></div>
+      <p class="small muted">Payments are processed securely by Stripe; PharmDigit never sees your card number.</p>`,
+    b => {
+      const go = $('#pt-cgo', b);
+      $('#pt-consent', b).onchange = e => { go.disabled = !e.target.checked; };
+      $$('[data-legal-go]', b).forEach(a => a.onclick = e => { e.preventDefault(); closeModal(); window.PB_APP && PB_APP.nav('guide', { sec: a.dataset.legalGo }); });
+      go.onclick = () => { consent = true; buy(plan, null); };
+      $('#pt-cback', b).onclick = () => openPlans(plan);
+    });
   }
 
   // ---- verify email: shown before checkout when the account's email is not confirmed yet ----
@@ -7579,7 +7596,7 @@ const PBX = (function () {
       ok.onclick = async () => {
         const label = ok.textContent; ok.disabled = true; ok.textContent = 'Checking…';
         try {
-          if (await backend.checkVerify()) { closeModal(); toast('Email verified. Thank you!'); if (plan) setTimeout(() => consent ? buy(plan, null) : openPlans(plan), 150); return; }
+          if (await backend.checkVerify()) { closeModal(); toast('Email verified. Thank you!'); if (plan) setTimeout(() => buy(plan, null), 150); return; }
           say('Not verified yet. Open the link in the email first, then select “I’ve verified”.', true);
         } catch (e) { say(msgOf(e), true); }
         ok.disabled = false; ok.textContent = label;
