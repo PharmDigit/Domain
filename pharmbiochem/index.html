@@ -7639,7 +7639,8 @@ const PBX = (function () {
   // ---- beta codes: enter the code, sign in if needed, then redeem ----
   function openBeta(code, error) {
     modal(`<h2 id="ptm-title">Redeem a beta code</h2>
-      <p class="small">A beta code gives free access for a limited time. ${user ? `Signed in as <b>${esc(user.email || 'your account')}</b>.` : 'You will create an account or sign in next, so your access works on any device.'}</p>
+      <p class="small">A beta code is a special code from PharmDigit that gives you free access for a limited time. Your code decides which apps are included. ${user ? `Signed in as <b>${esc(user.email || 'your account')}</b>.` : 'You will create an account or sign in next, so your access works on any device.'}</p>
+      <p class="small" style="border-left:3px solid #d97706;padding:2px 0 2px 12px;margin:10px 0 14px"><b>This is not a coupon or discount code.</b> To use a coupon code, choose a plan first. You can enter the code in the <b>Discount code</b> box before you enter your payment information.</p>
       <form id="pt-beta" class="pt-form" novalidate><div class="field"><label for="pt-code">Beta code</label><input id="pt-code" type="text" autocomplete="off" autocapitalize="characters" spellcheck="false" maxlength="40" value="${esc(code || '')}" required></div>
         <p class="err" id="pt-berr" role="alert">${esc(error || '')}</p>
         <div class="row"><button class="btn primary" type="submit">Redeem code</button><button class="btn" type="button" id="pt-bback">See plans</button></div></form>`,
