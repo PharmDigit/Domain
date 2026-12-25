@@ -321,12 +321,42 @@ exports.createCheckoutSession = onRequest(
 
       const stripe = new Stripe(STRIPE_SECRET_KEY.value());
 
-      const session = await stripe.checkout.sessions.create({
+      // Discount codes. A code typed on our site is checked here and applied for the
+      // student; otherwise Stripe's page shows its own "Add promotion code" box.
+      // yaokao.org has neither.
+      const promoCode =
+        typeof req.body.promoCode === "string"
+          ? req.body.promoCode.trim().slice(0, 60)
+          : "";
+      let discount =
+        product.app === "yaokao" ? {} : { allow_promotion_codes: true };
+
+      if (promoCode && product.app !== "yaokao") {
+        let found = null;
+        try {
+          found = await stripe.promotionCodes.list({
+            code: promoCode,
+            active: true,
+            limit: 1,
+          });
+        } catch (error) {
+          // Could not look the code up: the student can still type it on Stripe's page.
+          console.error("Promotion code lookup failed:", error.message);
+        }
+        if (found && !found.data.length) {
+          return res.status(400).json({
+            error:
+              "That discount code is not valid or has expired. Check it, or clear the box to continue without a code.",
+          });
+        }
+        if (found) discount = { discounts: [{ promotion_code: found.data[0].id }] };
+      }
+
+      const createSession = (extra) => stripe.checkout.sessions.create({
         mode: "payment",
         line_items: [{ price: priceId, quantity: 1 }],
         automatic_tax: { enabled: true },
-        // Shows "Add promotion code" on Stripe's page (not on yaokao.org).
-        ...(product.app === "yaokao" ? {} : { allow_promotion_codes: true }),
+        ...extra,
         client_reference_id: decoded.uid,
         metadata: {
           firebaseUID: decoded.uid,
@@ -338,6 +368,18 @@ exports.createCheckoutSession = onRequest(
         success_url: APPS[product.app].successUrl,
         cancel_url: APPS[product.app].cancelUrl,
       });
+
+      let session;
+      try {
+        session = await createSession(discount);
+      } catch (error) {
+        if (!discount.discounts || error.type !== "StripeInvalidRequestError") throw error;
+        console.error("Promotion code refused:", error.message);
+        return res.status(400).json({
+          error:
+            "That discount code cannot be used for this purchase. Clear the box to continue without a code.",
+        });
+      }
 
       return res.status(200).json({ url: session.url });
     } catch (error) {

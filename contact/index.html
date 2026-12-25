@@ -1237,6 +1237,53 @@ footer { background: var(--gray-900); color: rgba(255,255,255,.5); padding: 56px
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"WebApplication","name":"PharmCompounding","alternateName":"PharmCompounding: Pharmacy Compounding & NAPLEX Practice","url":"https://www.pharmdigit.com/pharmcompounding/","applicationCategory":"EducationalApplication","operatingSystem":"Any (web browser)","description":"PharmCompounding is a pharmacy compounding study app for PharmD students with study guides on USP 795, 797 and 800, 560 practice questions, 39 step-by-step lab procedures with 117 practice cases, compounding calculations and a beyond-use date finder.","image":"https://www.pharmdigit.com/images/pharmcompounding-icon.png","inLanguage":"en","audience":{"@type":"EducationalAudience","educationalRole":"student"},"offers":[{"@type":"Offer","name":"Free study guides, Compounding Lab and 50 questions","price":"0","priceCurrency":"USD"},{"@type":"Offer","name":"Semester Pass (6 months)","price":"29.99","priceCurrency":"USD","url":"https://www.pharmdigit.com/pharmcompounding/"},{"@type":"Offer","name":"Lifetime Pass","price":"59.99","priceCurrency":"USD","url":"https://www.pharmdigit.com/pharmcompounding/"}],"publisher":{"@type":"Organization","name":"PharmDigit Technologies Inc.","url":"https://www.pharmdigit.com/"}}</script>
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"WebApplication","name":"PharmLaw","alternateName":"PharmLaw: Pharmacy Law & MPJE Practice","url":"https://www.pharmdigit.com/pharmlaw/","applicationCategory":"EducationalApplication","operatingSystem":"Any (web browser)","description":"PharmLaw is a pharmacy law study app for PharmD students and graduates preparing for the MPJE and Uniform MPJE, with federal law study guides by NABP domain, 2,000+ practice questions with legal citations, state law modules for 37 states and Washington, DC, and a shared Uniform MPJE module.","image":"https://www.pharmdigit.com/images/pharmlaw-icon.png","inLanguage":"en","audience":{"@type":"EducationalAudience","educationalRole":"student"},"offers":[{"@type":"Offer","name":"Free study guides and 50 questions","price":"0","priceCurrency":"USD"},{"@type":"Offer","name":"Semester Pass (6 months)","price":"29.99","priceCurrency":"USD","url":"https://www.pharmdigit.com/pharmlaw/"},{"@type":"Offer","name":"Lifetime Pass","price":"59.99","priceCurrency":"USD","url":"https://www.pharmdigit.com/pharmlaw/"}],"publisher":{"@type":"Organization","name":"PharmDigit Technologies Inc.","url":"https://www.pharmdigit.com/"}}</script>
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"WebApplication","name":"PharmRx","alternateName":"PharmRx: PharmDigit Virtual Pharmacy","url":"https://www.pharmdigit.com/pharmrx/","applicationCategory":"EducationalApplication","operatingSystem":"Any (web browser)","description":"PharmRx is a virtual pharmacy study app for PharmD students, pharmacy technicians and pharmacists, with 1,000 NAPLEX-style questions, 400 drug flashcards and drug information cards, a diagnostic exam, timed mock exams, study guides and Virtual Pharmacy and Rx verification cases.","image":"https://www.pharmdigit.com/images/pharmrx-icon.png","inLanguage":"en","audience":{"@type":"EducationalAudience","educationalRole":"student"},"offers":[{"@type":"Offer","name":"Free access - 50 questions and 20 drugs","price":"0","priceCurrency":"USD"},{"@type":"Offer","name":"Semester Pass (6 months)","price":"29.99","priceCurrency":"USD","url":"https://www.pharmdigit.com/pharmrx/"},{"@type":"Offer","name":"Lifetime Pass","price":"59.99","priceCurrency":"USD","url":"https://www.pharmdigit.com/pharmrx/"}],"publisher":{"@type":"Organization","name":"PharmDigit Technologies Inc.","url":"https://www.pharmdigit.com/"}}</script>
+<style>
+.pdpromo{border:1px dashed #0d9488;border-radius:12px;padding:12px 14px;margin:12px 0;text-align:left}
+.pdpromo label{display:block;font-weight:600;font-size:14px;margin:0 0 6px}
+.pdpromo-row{display:flex;gap:8px;flex-wrap:wrap}
+.pdpromo-row input{flex:1 1 150px;min-width:0;border:1px solid #94a3b8;border-radius:8px;padding:9px 11px;font:inherit;font-size:15px;background:#fff;color:#111827;text-transform:uppercase}
+.pdpromo-row input::placeholder{text-transform:none;color:#6b7280}
+.pdpromo-row button{border:0;border-radius:8px;padding:9px 13px;font:inherit;font-size:14px;font-weight:600;background:#b91c1c;color:#fff;cursor:pointer}
+.pdpromo-row button:hover{background:#991b1b}
+.pdpromo p{font-size:13px;line-height:1.5;margin:8px 0 0}
+.pdx-box .pdx-legal{max-height:min(24vh,240px)!important}
+@media(max-width:600px){.pdx-box .pdx-legal{max-height:17vh!important}}
+</style>
+<script>
+/* Discount code box, shown on every purchase confirmation. The code is checked by the checkout server and by Stripe.
+   To change the sale: edit SALE here and on the other pages, and the coupon in Stripe. The sale text hides itself after END. */
+window.PDPROMO = (function () {
+  var SALE = { code: 'BACKTOSCHOOL', text: '<b>Back to School Sale:</b> 50% off through February 28, 2027.' };
+  var END = Date.UTC(2027, 2, 1, 5, 59, 59);   // Feb 28, 2027, 11:59 PM Central
+  var P = { code: '', END: END, active: function () { return Date.now() <= END; } };
+  P.html = function () {
+    var v = String(P.code).replace(/[^A-Za-z0-9_-]/g, ''), on = P.active();
+    return '<div class="pdpromo"><label for="pdpromo-in">Discount code (optional)</label><div class="pdpromo-row">' +
+      '<input id="pdpromo-in" type="text" maxlength="40" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="Enter code" value="' + v + '">' +
+      (on ? '<button type="button" data-pdpromo-use>Use ' + SALE.code + '</button>' : '') + '</div>' +
+      '<p id="pdpromo-msg" role="status">' + msg(v, on) + '</p></div>';
+  };
+  function msg(v, on) { return v ? 'Your discount will show on Stripe’s page before you pay.' : on ? SALE.text : 'If you have a code, enter it here.'; }
+  function set(v) { P.code = String(v || '').trim().toUpperCase(); var m = document.getElementById('pdpromo-msg'); if (m) m.innerHTML = msg(P.code, P.active()); }
+  document.addEventListener('input', function (e) { if (e.target && e.target.id === 'pdpromo-in') set(e.target.value); });
+  document.addEventListener('click', function (e) {
+    if (!e.target.closest || !e.target.closest('[data-pdpromo-use]')) return;
+    var i = document.getElementById('pdpromo-in'); if (i) i.value = SALE.code; set(SALE.code);
+  });
+  return P;
+})();
+</script>
+<style>
+.bts{display:flex;align-items:center;justify-content:center;gap:8px 14px;flex-wrap:wrap;position:relative;background:#7f1d1d;color:#fff;padding:11px 46px;font-size:15px;line-height:1.45;text-align:center}
+.bts[hidden]{display:none}
+.bts b{font-weight:700}
+.bts-badge{background:#fde047;color:#7f1d1d;font-weight:800;border-radius:99px;padding:3px 12px;white-space:nowrap;animation:btsflash 1.3s ease-in-out infinite}
+.bts-code{font:inherit;font-weight:800;letter-spacing:.04em;color:#fff;background:transparent;border:1.5px dashed #fde047;border-radius:7px;padding:2px 9px;cursor:pointer}
+.bts-end{font-weight:600;color:#fde68a}
+.bts-x{position:absolute;right:8px;top:50%;transform:translateY(-50%);width:32px;height:32px;border:0;background:transparent;color:#fff;font-size:21px;line-height:1;cursor:pointer}
+@keyframes btsflash{0%,100%{opacity:1;transform:scale(1)}50%{opacity:.35;transform:scale(.94)}}
+@media(prefers-reduced-motion:reduce){.bts-badge{animation:none}}
+</style>
 </head>
 <body>
 
@@ -1277,6 +1324,27 @@ footer { background: var(--gray-900); color: rgba(255,255,255,.5); padding: 56px
      PAGE: HOME
 ════════════════════════════════════════ -->
 <div id="page-home" class="page page-wrap">
+
+<div class="bts" id="bts" role="region" aria-label="Back to School Sale" hidden>
+  <span class="bts-badge">50% OFF</span>
+  <span><b>Back to School Sale</b> · any app or bundle with code <button class="bts-code" type="button" id="btsCode" title="Copy code">BACKTOSCHOOL</button></span>
+  <span class="bts-end" id="btsEnd">Ends February 28, 2027</span>
+  <button class="bts-x" type="button" id="btsX" aria-label="Hide sale banner">×</button>
+</div>
+<script>
+(function () {
+  var b = document.getElementById('bts'), left = Math.floor((PDPROMO.END - Date.now()) / 864e5), hid = false;
+  try { hid = sessionStorage.getItem('bts_hide') === '1'; } catch (e) {}
+  if (!PDPROMO.active() || hid) return;
+  document.getElementById('btsEnd').textContent = 'Ends February 28, 2027 · ' + (left > 1 ? left + ' days left' : left === 1 ? '1 day left' : 'last day');
+  b.hidden = false;
+  document.getElementById('btsX').onclick = function () { b.hidden = true; try { sessionStorage.setItem('bts_hide', '1'); } catch (e) {} };
+  document.getElementById('btsCode').onclick = function () {
+    var c = this; if (!navigator.clipboard) return;
+    navigator.clipboard.writeText('BACKTOSCHOOL').then(function () { c.textContent = 'Copied!'; setTimeout(function () { c.textContent = 'BACKTOSCHOOL'; }, 1500); }, function () {});
+  };
+})();
+</script>
 
   <!-- Hero -->
   <section class="hero">
@@ -3551,6 +3619,7 @@ window.PDX = window.PDX || (function () {
       '<div class="pdx-sel"><span><b>' + esc(o.plan.name) + '</b>' + (o.plan.term ? ' · ' + esc(o.plan.term) : '') + '</span><b>' + esc(o.plan.price || '') + '</b></div>' +
       '<p class="pdx-small">Please read and accept the following before continuing to secure checkout.</p>' +
       '<div class="pdx-legal" tabindex="0">' + (o.legalHtml || '') + '</div>' +
+      (window.PDPROMO ? PDPROMO.html() : '') +
       '<label class="pdx-check"><input type="checkbox" id="pdx-agree"><span>I have read and agree to this disclaimer and the ' + esc(o.app || 'PharmDigit') + ' Terms of Use and Privacy Policy.</span></label>' +
       '<p class="pdx-err" id="pdx-derr" role="alert"></p>' +
       '<div class="pdx-row"><button class="pdx-btn primary" type="button" id="pdx-agree-go" disabled>Agree &amp; continue to checkout</button>' +
@@ -3808,7 +3877,7 @@ PDX.init({ accent: '#0d9488', accentInk: '#ffffff', font: "'Inter',system-ui,-ap
       return fetch(CHECKOUT_URL, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + token },
-        body: JSON.stringify({ priceId: priceId })
+        body: JSON.stringify({ priceId: priceId, promoCode: (window.PDPROMO && PDPROMO.code) || undefined })
       });
     }).then(function (r) {
       return r.json().catch(function () { return {}; }).then(function (j) { return { ok: r.ok, body: j }; });
