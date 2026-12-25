@@ -1446,8 +1446,8 @@ const ACCESS_CONFIG = {
     { id: 'lifetime', name: 'Lifetime Pass', price: 59.99, months: null, short: 'Lifetime', blurb: 'Full access with no end date, including future updates.' }
   ],
   bundles: [   // unlock all 10 PharmDigit apps
-    { id: 'bundle_semester', name: 'PharmDigit Semester Bundle', price: 99.99, months: 6, short: '6 months', term: 'all 10 apps for 6 months', bundle: true },
-    { id: 'bundle_lifetime', name: 'PharmDigit Lifetime Bundle', price: 199.99, months: null, short: 'Lifetime', term: 'all 10 apps, no end date', bundle: true }
+    { id: 'bundle_semester', name: 'PharmDigit Semester Bundle', price: 129.99, months: 6, short: '6 months', term: 'all 10 apps for 6 months', bundle: true },
+    { id: 'bundle_lifetime', name: 'PharmDigit Lifetime Bundle', price: 249.99, months: null, short: 'Lifetime', term: 'all 10 apps, no end date', bundle: true }
   ],
   firebaseSdkVersion: '10.12.2',
   firebase: {                   // web app config: public by design. Security comes from Firebase rules, not from hiding these values.
@@ -1463,7 +1463,7 @@ const ACCESS_CONFIG = {
   stripe: {
     // HTTPS function that verifies the Firebase ID token and returns { url } for a Stripe Checkout Session (see pharmcalc-functions.js).
     checkoutEndpoint: 'https://createcheckoutsession-py7rz4z5bq-uc.a.run.app',
-    priceIds: { semester: 'price_1UqGN8RpvhB9DoxS7zoCUHAL', lifetime: 'price_1UqGNlRpvhB9DoxSKCCTGjgj', bundle_semester: 'price_1UqGYiRpvhB9DoxSSJJB2sxK', bundle_lifetime: 'price_1UqGZORpvhB9DoxS9wSFWMHB' }   // public identifiers; the server holds the same map and never trusts the client
+    priceIds: { semester: 'price_1UqGN8RpvhB9DoxS7zoCUHAL', lifetime: 'price_1UqGNlRpvhB9DoxSKCCTGjgj', bundle_semester: 'price_1UqbvSRpvhB9DoxS1sFzK9dA', bundle_lifetime: 'price_1UqbulRpvhB9DoxS0YwnIknE' }   // public identifiers; the server holds the same map and never trusts the client
   }
 };
 const BETA_PLAN = { id: 'beta', name: 'Beta access', price: 0, months: 2, short: '2 months', blurb: 'Free beta access from a beta code.' };
@@ -1973,7 +1973,7 @@ function viewPlans() {
   const paid = /\/plans\/paid$/.test(location.hash) && !Access.hasPass();
   if (paid) { Access._awaitPaid = true; if (!Access._poll) { let n = 0; Access._poll = setInterval(() => { if (!Access._awaitPaid || Access.hasPass() || ++n > 30) { clearInterval(Access._poll); Access._poll = null; return; } Access.recheck(true); }, 4000); } }
   mount((paid ? '<div class="accessbar"><span>Confirming your payment. Your pass appears here in a moment. If it does not, open Account and choose Restore purchase.</span></div>' : '') + '<div class="pagehead"><div><h1>Choose your plan</h1><p>' + esc(Access.statusLine()) + '.</p></div></div>' + signin +
-    '<div class="plans">' + cards + '<div class="plan best" style="grid-column:1/-1"><span class="tag plantag">All 10 apps</span><h2>PharmDigit Bundle</h2><div class="price"><b>$99.99</b><span>for 6 months</span> <b>$199.99</b><span>lifetime</span></div><p class="muted small">One payment unlocks PharmDosage, PharmCalculation, PharmBiochem, PharmAction, PharmAction Advanced, PharmPK, PharmTherapy, PharmCompounding, PharmLaw and PharmRx.</p><div style="display:flex;gap:.6rem;flex-wrap:wrap"><button class="btn ghost big" data-act="buy" data-plan="bundle_semester">Get Semester Bundle</button><button class="btn big" data-act="buy" data-plan="bundle_lifetime">Get Lifetime Bundle</button></div></div></div>' + beta + free +
+    '<div class="plans">' + cards + '<div class="plan best" style="grid-column:1/-1"><span class="tag plantag">All 10 apps</span><h2>PharmDigit Bundle</h2><div class="price"><b>$129.99</b><span>for 6 months</span> <b>$249.99</b><span>lifetime</span></div><p class="muted small">One payment unlocks PharmDosage, PharmCalculation, PharmBiochem, PharmAction, PharmAction Advanced, PharmPK, PharmTherapy, PharmCompounding, PharmLaw and PharmRx.</p><div style="display:flex;gap:.6rem;flex-wrap:wrap"><button class="btn ghost big" data-act="buy" data-plan="bundle_semester">Get Semester Bundle</button><button class="btn big" data-act="buy" data-plan="bundle_lifetime">Get Lifetime Bundle</button></div></div></div>' + beta + free +
     '<p class="tiny muted">Prices in US dollars. Payments will be handled by Stripe. Access is tied to your account. For education only; not for patient care.</p>', 'home', 'Plans');
 }
 

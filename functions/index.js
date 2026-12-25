@@ -33,6 +33,8 @@ const PRICES = {
   // PharmDigit Bundle: all 10 pharmdigit.com apps
   "price_1UqGYiRpvhB9DoxSSJJB2sxK": { app: "bundle", planType: "semester" }, // $99.99
   "price_1UqGZORpvhB9DoxS9wSFWMHB": { app: "bundle", planType: "lifetime" }, // $199.99
+  "price_1UqbvSRpvhB9DoxS1sFzK9dA": { app: "bundle", planType: "semester" }, // $129.99
+  "price_1UqbulRpvhB9DoxS0YwnIknE": { app: "bundle", planType: "lifetime" }, // $249.99
   // 药考题铺 (pharmdigit.com/yaokao/): 药学专业知识（二）, 12 months
   "price_1Umx7PRpvhB9DoxSLLLMdD5P": { app: "yaokao", bank: "y2", planType: "annual" },
   // 药学专业知识（一）, 12 months
