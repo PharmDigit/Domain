@@ -325,6 +325,8 @@ exports.createCheckoutSession = onRequest(
         mode: "payment",
         line_items: [{ price: priceId, quantity: 1 }],
         automatic_tax: { enabled: true },
+        // Shows "Add promotion code" on Stripe's page (not on yaokao.org).
+        ...(product.app === "yaokao" ? {} : { allow_promotion_codes: true }),
         client_reference_id: decoded.uid,
         metadata: {
           firebaseUID: decoded.uid,
@@ -389,7 +391,11 @@ exports.stripeWebhook = onRequest(
 
       const session = event.data.object;
 
-      if (session.payment_status !== "paid") {
+      // A 100% off code finishes checkout with "no_payment_required".
+      if (
+        session.payment_status !== "paid" &&
+        session.payment_status !== "no_payment_required"
+      ) {
         return res.status(200).send("Payment not completed.");
       }
 
