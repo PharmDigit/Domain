@@ -33,6 +33,8 @@ const PRICES = {
   // PharmDigit Bundle: all 10 pharmdigit.com apps
   "price_1UqGYiRpvhB9DoxSSJJB2sxK": { app: "bundle", planType: "semester" }, // $99.99
   "price_1UqGZORpvhB9DoxS9wSFWMHB": { app: "bundle", planType: "lifetime" }, // $199.99
+  "price_1UqbvSRpvhB9DoxS1sFzK9dA": { app: "bundle", planType: "semester" }, // $129.99
+  "price_1UqbulRpvhB9DoxS0YwnIknE": { app: "bundle", planType: "lifetime" }, // $249.99
   // 药考题铺 (pharmdigit.com/yaokao/): 药学专业知识（二）, 12 months
   "price_1Umx7PRpvhB9DoxSLLLMdD5P": { app: "yaokao", bank: "y2", planType: "annual" },
   // 药学专业知识（一）, 12 months
@@ -123,6 +125,27 @@ const PRICES = {
   "price_1UpXEORpvhB9DoxSLgDzBhUS": { app: "pharmqbank", bank: "law", planType: "annual" },
   "price_1UpXGyRpvhB9DoxSAn4oylg4": { app: "pharmqbank", bank: "all", planType: "semester" },
   "price_1UpXI2RpvhB9DoxS7z0W7yXR": { app: "pharmqbank", bank: "all", planType: "annual" },
+  // PharmacyQBank prices from Dec 25, 2026
+  "price_1Uqc21RpvhB9DoxSl2NHMjn0": { app: "pharmqbank", bank: "all", planType: "semester" }, // $79.99
+  "price_1Uqc1ZRpvhB9DoxSlmEO5mvx": { app: "pharmqbank", bank: "all", planType: "annual" }, // $129.99
+  "price_1UqcDDRpvhB9DoxSw7b0yazd": { app: "pharmqbank", bank: "actionadv", planType: "semester" }, // $19.99
+  "price_1UqcE0RpvhB9DoxS8osZ3As9": { app: "pharmqbank", bank: "actionadv", planType: "annual" }, // $29.99
+  "price_1Uqc3nRpvhB9DoxSwESoBq0w": { app: "pharmqbank", bank: "law", planType: "semester" }, // $19.99
+  "price_1Uqc3LRpvhB9DoxSd1zr9e7o": { app: "pharmqbank", bank: "law", planType: "annual" }, // $29.99
+  "price_1UqcAVRpvhB9DoxS0l896IH5": { app: "pharmqbank", bank: "calc", planType: "semester" }, // $19.99
+  "price_1UqcA0RpvhB9DoxS5qDKDlyZ": { app: "pharmqbank", bank: "calc", planType: "annual" }, // $29.99
+  "price_1Uqc4hRpvhB9DoxS6EySbHOi": { app: "pharmqbank", bank: "biochem", planType: "semester" }, // $19.99
+  "price_1Uqc4ERpvhB9DoxSYIEspLEm": { app: "pharmqbank", bank: "biochem", planType: "annual" }, // $29.99
+  "price_1UqcBZRpvhB9DoxSIypNVNHW": { app: "pharmqbank", bank: "dosage", planType: "semester" }, // $19.99
+  "price_1UqcB8RpvhB9DoxS9Pl2MZmL": { app: "pharmqbank", bank: "dosage", planType: "annual" }, // $29.99
+  "price_1Uqc7GRpvhB9DoxSTykyx286": { app: "pharmqbank", bank: "pk", planType: "semester" }, // $19.99
+  "price_1Uqc6bRpvhB9DoxStWXDoDfc": { app: "pharmqbank", bank: "pk", planType: "annual" }, // $29.99
+  "price_1Uqc9URpvhB9DoxSGhdOXS31": { app: "pharmqbank", bank: "therapy", planType: "semester" }, // $19.99
+  "price_1Uqc8qRpvhB9DoxSs9UQ2wZV": { app: "pharmqbank", bank: "therapy", planType: "annual" }, // $29.99
+  "price_1Uqc8NRpvhB9DoxS7qFlT5qT": { app: "pharmqbank", bank: "action", planType: "semester" }, // $19.99
+  "price_1Uqc7qRpvhB9DoxSvF3ZFVJH": { app: "pharmqbank", bank: "action", planType: "annual" }, // $29.99
+  "price_1Uqc61RpvhB9DoxSPWb0MyMp": { app: "pharmqbank", bank: "rx", planType: "semester" }, // $19.99
+  "price_1Uqc5SRpvhB9DoxSNihYr7Im": { app: "pharmqbank", bank: "rx", planType: "annual" }, // $29.99
 };
 
 // Apps unlocked by the PharmDigit Bundle.

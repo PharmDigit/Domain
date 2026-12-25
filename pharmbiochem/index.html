@@ -7270,7 +7270,7 @@ const PB_CONFIG = {
   // the createCheckoutSession PRICES map, mapped to app 'pharmbiochem'.
   checkoutEndpoint: 'https://createcheckoutsession-py7rz4z5bq-uc.a.run.app',
   betaEndpoint: 'https://us-central1-pharmdosage.cloudfunctions.net/redeemBetaCode',
-  prices: { semester: 'price_1UqGQVRpvhB9DoxStQ1jYML1', lifetime: 'price_1UqGPuRpvhB9DoxSeDB5sIbJ', bundle_semester: 'price_1UqGYiRpvhB9DoxSSJJB2sxK', bundle_lifetime: 'price_1UqGZORpvhB9DoxS9wSFWMHB' },
+  prices: { semester: 'price_1UqGQVRpvhB9DoxStQ1jYML1', lifetime: 'price_1UqGPuRpvhB9DoxSeDB5sIbJ', bundle_semester: 'price_1UqbvSRpvhB9DoxS1sFzK9dA', bundle_lifetime: 'price_1UqbulRpvhB9DoxS0YwnIknE' },
   entitlementCollection: 'pharmbiochem_entitlements',
   testMode: false,                  // false = real Firebase sign-in and Stripe checkout. Set true to simulate everything offline.
   devUnlockAll: false,              // DEVELOPMENT ONLY: unlocks every chapter. Ignored automatically when testMode is false.
@@ -7284,8 +7284,8 @@ const PB_CONFIG = {
 const PB_PLANS = {
   semester: { name: 'Semester Pass', price: '$29.99', cents: 2999, term: '6 months of full access from the purchase date', months: 6 },
   lifetime: { name: 'Lifetime Pass', price: '$59.99', cents: 5999, term: 'Permanent access, including future updates and new modules' },
-  bundle_semester: { name: 'PharmDigit Semester Bundle', price: '$99.99', cents: 9999, term: 'all 10 apps for 6 months', months: 6 },
-  bundle_lifetime: { name: 'PharmDigit Lifetime Bundle', price: '$199.99', cents: 19999, term: 'all 10 apps, no expiration' }
+  bundle_semester: { name: 'PharmDigit Semester Bundle', price: '$129.99', cents: 12999, term: 'all 10 apps for 6 months', months: 6 },
+  bundle_lifetime: { name: 'PharmDigit Lifetime Bundle', price: '$249.99', cents: 24999, term: 'all 10 apps, no expiration' }
 };
 
 const PBX = (function () {
@@ -7501,7 +7501,7 @@ const PBX = (function () {
         <div class="spread"><span class="eyebrow">${p.name}</span>${k === 'lifetime' ? '<span class="status ok">Best value</span>' : ''}</div>
         <span class="price">${p.price}</span><span class="small muted">One-time payment · ${k === 'semester' ? '6 months from purchase' : 'no expiration'}</span>
         <ul class="pit plist">${FEATURES().map(f => `<li>${f}</li>`).join('')}${k === 'lifetime' ? '<li>All future PharmBiochem updates</li>' : ''}</ul>
-        <button class="btn ${k === 'lifetime' ? 'primary' : ''}" data-buy="${k}" ${life ? 'disabled' : ''}>${lbl}</button></div>`; }).join('')}<div class="plan best" style="grid-column:1/-1"><div class="spread"><span class="eyebrow">PharmDigit Bundle</span><span class="status ok">All 10 apps</span></div><div class="price">$99.99 <span class="small muted">6 months</span> &nbsp;or&nbsp; $199.99 <span class="small muted">lifetime</span></div><div class="small muted">One-time payment · unlocks PharmDosage, PharmCalculation, PharmBiochem, PharmAction, PharmAction Advanced, PharmPK, PharmTherapy, PharmCompounding, PharmLaw and PharmRx</div><div class="row" style="margin-top:8px"><button class="btn" data-buy="bundle_semester">Choose Semester Bundle</button><button class="btn primary" data-buy="bundle_lifetime">Choose Lifetime Bundle</button></div></div></div>`;
+        <button class="btn ${k === 'lifetime' ? 'primary' : ''}" data-buy="${k}" ${life ? 'disabled' : ''}>${lbl}</button></div>`; }).join('')}<div class="plan best" style="grid-column:1/-1"><div class="spread"><span class="eyebrow">PharmDigit Bundle</span><span class="status ok">All 10 apps</span></div><div class="price">$129.99 <span class="small muted">6 months</span> &nbsp;or&nbsp; $249.99 <span class="small muted">lifetime</span></div><div class="small muted">One-time payment · unlocks PharmDosage, PharmCalculation, PharmBiochem, PharmAction, PharmAction Advanced, PharmPK, PharmTherapy, PharmCompounding, PharmLaw and PharmRx</div><div class="row" style="margin-top:8px"><button class="btn" data-buy="bundle_semester">Choose Semester Bundle</button><button class="btn primary" data-buy="bundle_lifetime">Choose Lifetime Bundle</button></div></div></div>`;
   }
   function freeList() { return `<p class="small muted"><b>Free without a pass:</b> ${esc(freeNames())}, including their study guides, questions and clinical cases; the study plan; the User Manual; and performance tracking.</p>`; }
 

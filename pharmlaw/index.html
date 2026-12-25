@@ -3933,7 +3933,7 @@ const PL_CONFIG = {
     measurementId: 'G-C8VG3600Q9'
   },
   checkoutEndpoint: 'https://createcheckoutsession-py7rz4z5bq-uc.a.run.app',   // shared PharmDigit checkout function
-  prices: { semester: 'price_1UqGMbRpvhB9DoxS5dXGXI3J', lifetime: 'price_1UqGM5RpvhB9DoxSwMSzrcrd', bundle_semester: 'price_1UqGYiRpvhB9DoxSSJJB2sxK', bundle_lifetime: 'price_1UqGZORpvhB9DoxS9wSFWMHB' },
+  prices: { semester: 'price_1UqGMbRpvhB9DoxS5dXGXI3J', lifetime: 'price_1UqGM5RpvhB9DoxSwMSzrcrd', bundle_semester: 'price_1UqbvSRpvhB9DoxS1sFzK9dA', bundle_lifetime: 'price_1UqbulRpvhB9DoxS0YwnIknE' },
   entitlementCollection: 'pharmlaw_entitlements',
   testMode: false,                  // true = sign-in, checkout and beta codes are simulated in this browser (no Firebase, no charges)
   devUnlockAll: false,              // DEVELOPMENT ONLY (test mode only): unlocks everything
@@ -3947,8 +3947,8 @@ const PL_CONFIG = {
 const PL_PLANS = {
   semester: { name: 'Semester Pass', price: '$29.99', term: '6 months from purchase', months: 6 },
   lifetime: { name: 'Lifetime Pass', price: '$59.99', term: 'no expiration' },
-  bundle_semester: { name: 'PharmDigit Semester Bundle', price: '$99.99', cents: 9999, term: 'all 10 apps for 6 months', months: 6 },
-  bundle_lifetime: { name: 'PharmDigit Lifetime Bundle', price: '$199.99', cents: 19999, term: 'all 10 apps, no expiration' }
+  bundle_semester: { name: 'PharmDigit Semester Bundle', price: '$129.99', cents: 12999, term: 'all 10 apps for 6 months', months: 6 },
+  bundle_lifetime: { name: 'PharmDigit Lifetime Bundle', price: '$249.99', cents: 24999, term: 'all 10 apps, no expiration' }
 };
 const PL_TERMS = `<h4>Educational use only</h4><p>PharmLaw is a study tool for pharmacy law and the MPJE / Uniform MPJE. It is <b>not legal advice</b>, and it is not affiliated with or endorsed by NABP, any board of pharmacy, ACPE or any college of pharmacy. MPJE® and NAPLEX® are registered trademarks of NABP.</p>
  <h4>Laws change</h4><p>Federal and state pharmacy laws and rules change often. Study guides and questions show their sources and review dates, but they may be out of date or contain errors. Always confirm rules with the current CFR/USC, your board of pharmacy and NABP before relying on them in practice or on the exam.</p>
@@ -4640,7 +4640,7 @@ const PLX = (function () {
         <div class="spread"><span class="eyebrow">${p.name}</span>${k === 'lifetime' ? '<span class="status ok">Best value</span>' : ''}</div>
         <span class="price">${p.price}</span><span class="small muted">One-time payment · ${p.term}</span>
         <ul class="pit plist">${FEATURES().map(f => `<li>${f}</li>`).join('')}${k === 'lifetime' ? '<li>All future PharmLaw updates and new state modules</li>' : ''}</ul>
-        <button class="btn ${k === 'lifetime' ? 'primary' : ''}" data-buy="${k}" ${life ? 'disabled' : ''}>${lbl}</button></div>`; }).join('')}<div class="plan best" style="grid-column:1/-1"><div class="spread"><span class="eyebrow">PharmDigit Bundle</span><span class="status ok">All 10 apps</span></div><div class="price">$99.99 <span class="small muted">6 months</span> &nbsp;or&nbsp; $199.99 <span class="small muted">lifetime</span></div><div class="small muted">One-time payment · unlocks PharmDosage, PharmCalculation, PharmBiochem, PharmAction, PharmAction Advanced, PharmPK, PharmTherapy, PharmCompounding, PharmLaw and PharmRx</div><div class="row" style="margin-top:8px"><button class="btn" data-buy="bundle_semester">Choose Semester Bundle</button><button class="btn primary" data-buy="bundle_lifetime">Choose Lifetime Bundle</button></div></div></div>`;
+        <button class="btn ${k === 'lifetime' ? 'primary' : ''}" data-buy="${k}" ${life ? 'disabled' : ''}>${lbl}</button></div>`; }).join('')}<div class="plan best" style="grid-column:1/-1"><div class="spread"><span class="eyebrow">PharmDigit Bundle</span><span class="status ok">All 10 apps</span></div><div class="price">$129.99 <span class="small muted">6 months</span> &nbsp;or&nbsp; $249.99 <span class="small muted">lifetime</span></div><div class="small muted">One-time payment · unlocks PharmDosage, PharmCalculation, PharmBiochem, PharmAction, PharmAction Advanced, PharmPK, PharmTherapy, PharmCompounding, PharmLaw and PharmRx</div><div class="row" style="margin-top:8px"><button class="btn" data-buy="bundle_semester">Choose Semester Bundle</button><button class="btn primary" data-buy="bundle_lifetime">Choose Lifetime Bundle</button></div></div></div>`;
   }
   function statusLine() {
     if (premium() && ent.plan === 'lifetime') return `<div class="fb ok"><span class="ttl">You have a Lifetime Pass.</span><span>Full access with no expiration.</span></div>`;
