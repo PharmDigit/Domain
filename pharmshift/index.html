@@ -227,8 +227,8 @@ fieldset{border:0;padding:0;margin:18px 0 0;display:flex;flex-wrap:wrap;gap:8px}
 #fb{border:0;border-radius:18px;padding:26px;width:min(560px,calc(100vw - 24px));max-height:calc(100dvh - 24px);overflow:auto;color:var(--ink);background:#fff}#fb::backdrop{background:rgba(10,35,30,.55)}#fb h2{font-size:25px;margin:0 0 8px;outline:0}#fb label{display:block;font-weight:600;margin:14px 0 5px}#fb select,#fb textarea,#fb input:not(.fbtrap){width:100%;box-sizing:border-box;font:inherit;font-size:16px;color:inherit;background:#fff;border:1px solid #7f9a92;border-radius:10px;padding:10px 12px;min-height:44px}#fb textarea{resize:vertical}#fb a{color:var(--green)}.fbtrap{position:absolute;left:-9999px;width:1px;height:1px}#fbnote{margin:12px 0 0}.fberr{color:#a3281f;font-weight:600;margin:8px 0 0}.fberr:empty{display:none}.fblink{margin:12px 0 0}
 .missed{background:#fff;border-left:5px solid var(--amber)}
 .hero p.tagline{font-weight:700;color:#8fdccf;margin:0 0 8px}@media(min-width:701px){.hero{align-items:stretch}.hero>img{height:100%;min-height:100%;object-fit:cover}}.foot a{color:var(--green);font-weight:600}
-.site{background:#0f342d}.site .wrap{display:block;padding-block:0}.site a{display:inline-flex;align-items:center;gap:7px;min-height:40px;color:#fff;font-weight:600;font-size:15px;text-decoration:none}.site a:hover{text-decoration:underline}.site a:focus-visible{outline:3px solid #8fdccf;outline-offset:-2px}@media print{.site{display:none}}
-.site button{min-height:40px;margin-left:22px;padding:0;background:none;border:0;color:#fff;font-size:15px;font-weight:600;font-family:inherit;cursor:pointer}.site button:hover{text-decoration:underline}.site button:focus-visible{outline:3px solid #8fdccf;outline-offset:-2px}.site button[hidden]{display:none}
+.site{background:#0f342d}.site .wrap{display:block;padding-block:0}.site a{display:inline-flex;align-items:center;gap:7px;min-height:46px;color:#fff;font-weight:600;font-size:18px;text-decoration:none}.site a:hover{text-decoration:underline}.site a:focus-visible{outline:3px solid #8fdccf;outline-offset:-2px}@media print{.site{display:none}}
+.site button{min-height:46px;margin-left:22px;padding:0;background:none;border:0;color:#fff;font-size:18px;font-weight:600;font-family:inherit;cursor:pointer}.site button:hover{text-decoration:underline}.site button:focus-visible{outline:3px solid #8fdccf;outline-offset:-2px}.site button[hidden]{display:none}
 </style>
 </head>
 <body>
@@ -2053,7 +2053,7 @@ setInterval(()=>{tick(.5);
   if(S&&S.screen==="shift"&&S.active!==null&&!S.paused&&!document.hidden&&S.step!=="outcome"){const p=cur();p.sec=p.sec||{};p.sec[S.step]=(p.sec[S.step]||0)+.5;SAVE.n=(SAVE.n||0)+1;if(SAVE.n%10===0)SAVE.put()} // time per step; saved every 5 seconds
 },500);
 /* An unfinished shift is saved in this browser once a patient has been opened */
-const VERSION="December 28, 2026 (12)",SAVEV="December 28, 2026 (3)"; // change SAVEV only when old saved shifts would no longer work
+const VERSION="December 28, 2026 (13)",SAVEV="December 28, 2026 (3)"; // change SAVEV only when old saved shifts would no longer work
 const SAVE={key:"pharmacist-on-duty-shift",
  put(){if(!S||S.screen!=="shift"||!S.started)return;try{localStorage.setItem(this.key,JSON.stringify({v:SAVEV,s:S},(k,v)=>k==="c"&&v&&v.id&&v.rx?"@"+v.id:v))}catch(e){}},
  get(){try{let ok=true;const x=JSON.parse(localStorage.getItem(this.key),(k,v)=>{if(k==="c"&&typeof v==="string"&&v[0]==="@"){const c=ALL.find(c=>c.id===v.slice(1));if(!c)ok=false;return c}return v});return x&&x.v===SAVEV&&ok?x.s:null}catch(e){return null}},
