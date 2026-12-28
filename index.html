@@ -3031,6 +3031,7 @@ function navigate(target) {
 }
 
 function renderRoute() {
+  resetContactForm();
   const r = parseRoute();
   showPage(r.page, r.sub);
 }
@@ -3198,17 +3199,32 @@ document.getElementById('contact-form').addEventListener('submit', async e => {
     });
     const out = await res.json();
     if (!res.ok || out.success === false) throw new Error('not sent');
-    form.innerHTML = `<div style="text-align:center;padding:32px 0" role="status">
-      <div style="font-size:40px;margin-bottom:16px">✅</div>
+    form.reset();
+    btn.textContent = 'Send Message'; btn.disabled = false;
+    const done = document.createElement('div');
+    done.id = 'contact-done';
+    done.style.cssText = 'text-align:center;padding:32px 0';
+    done.innerHTML = `<div role="status"><div style="font-size:40px;margin-bottom:16px">✅</div>
       <h3 style="font-family:var(--font-serif);font-size:22px;color:var(--gray-900);margin-bottom:10px">Message Sent</h3>
-      <p style="font-size:15px;color:var(--gray-500)">We'll be in touch at <strong></strong>.</p>
-    </div>`;
-    form.querySelector('strong').textContent = email;
+      <p style="font-size:15px;color:var(--gray-500);margin-bottom:22px">We'll be in touch at <strong></strong>.</p></div>
+      <button type="button" class="btn btn-outline">Send another message</button>`;
+    done.querySelector('strong').textContent = email;
+    done.querySelector('button').onclick = () => { resetContactForm(); document.getElementById('contact-name').focus(); };
+    form.style.display = 'none';
+    form.after(done);
   } catch (err) {
     btn.textContent = 'Send Message'; btn.disabled = false;
     note.innerHTML = 'Your message was not sent. Please try again, or email <a href="mailto:support@pharmdigit.com">support@pharmdigit.com</a>.';
   } finally { clearTimeout(timer); }
 });
+
+/* Bring the empty form back: from the button, or whenever the visitor changes page */
+function resetContactForm() {
+  const done = document.getElementById('contact-done');
+  if (!done) return;
+  done.remove();
+  document.getElementById('contact-form').style.display = '';
+}
 
 /* ── Init ── */
 document.addEventListener('DOMContentLoaded', () => { Modal.init(); });
