@@ -228,10 +228,11 @@ fieldset{border:0;padding:0;margin:18px 0 0;display:flex;flex-wrap:wrap;gap:8px}
 .missed{background:#fff;border-left:5px solid var(--amber)}
 .hero p.tagline{font-weight:700;color:#8fdccf;margin:0 0 8px}@media(min-width:701px){.hero{align-items:stretch}.hero>img{height:100%;min-height:100%;object-fit:cover}}.foot a{color:var(--green);font-weight:600}
 .site{background:#0f342d}.site .wrap{display:block;padding-block:0}.site a{display:inline-flex;align-items:center;gap:7px;min-height:40px;color:#fff;font-weight:600;font-size:15px;text-decoration:none}.site a:hover{text-decoration:underline}.site a:focus-visible{outline:3px solid #8fdccf;outline-offset:-2px}@media print{.site{display:none}}
+.site button{min-height:40px;margin-left:22px;padding:0;background:none;border:0;color:#fff;font-size:15px;font-weight:600;font-family:inherit;cursor:pointer}.site button:hover{text-decoration:underline}.site button:focus-visible{outline:3px solid #8fdccf;outline-offset:-2px}.site button[hidden]{display:none}
 </style>
 </head>
 <body>
-<nav class="site" aria-label="PharmDigit website"><div class="wrap"><a href="https://www.pharmdigit.com/"><span aria-hidden="true">←</span> PharmDigit home</a></div></nav>
+<nav class="site" aria-label="PharmDigit website"><div class="wrap"><a href="https://www.pharmdigit.com/"><span aria-hidden="true">←</span> PharmDigit home</a><button type="button" id="gamehome" hidden>PharmShift home</button></div></nav>
 <div id="app"></div>
 <noscript><h1>PharmShift: virtual pharmacy simulator</h1><p>PharmShift is a free pharmacy simulation game by PharmDigit for PharmD students and pharmacists. Work a retail shift or a hospital shift, check prescriptions, find drug interactions and dosing errors, practice pharmacy calculations and sig codes, and counsel patients. Every case is tagged to a NAPLEX content area.</p><p>Hospital departments: infectious diseases, cardiology, oncology, pediatrics and NICU, critical care, transplant, psychiatry and neurology, and general medicine.</p><p>Turn on JavaScript in your browser to play. <a href="https://www.pharmdigit.com/">More study tools from PharmDigit</a></p></noscript>
 <!-- PATIENT PHOTOS: one per case id, stored inside this file. The game code starts in the next script block. -->
@@ -2052,7 +2053,7 @@ setInterval(()=>{tick(.5);
   if(S&&S.screen==="shift"&&S.active!==null&&!S.paused&&!document.hidden&&S.step!=="outcome"){const p=cur();p.sec=p.sec||{};p.sec[S.step]=(p.sec[S.step]||0)+.5;SAVE.n=(SAVE.n||0)+1;if(SAVE.n%10===0)SAVE.put()} // time per step; saved every 5 seconds
 },500);
 /* An unfinished shift is saved in this browser once a patient has been opened */
-const VERSION="December 28, 2026 (11)",SAVEV="December 28, 2026 (3)"; // change SAVEV only when old saved shifts would no longer work
+const VERSION="December 28, 2026 (12)",SAVEV="December 28, 2026 (3)"; // change SAVEV only when old saved shifts would no longer work
 const SAVE={key:"pharmacist-on-duty-shift",
  put(){if(!S||S.screen!=="shift"||!S.started)return;try{localStorage.setItem(this.key,JSON.stringify({v:SAVEV,s:S},(k,v)=>k==="c"&&v&&v.id&&v.rx?"@"+v.id:v))}catch(e){}},
  get(){try{let ok=true;const x=JSON.parse(localStorage.getItem(this.key),(k,v)=>{if(k==="c"&&typeof v==="string"&&v[0]==="@"){const c=ALL.find(c=>c.id===v.slice(1));if(!c)ok=false;return c}return v});return x&&x.v===SAVEV&&ok?x.s:null}catch(e){return null}},
@@ -2665,6 +2666,7 @@ function reviewHTML(){
 }
 function render(focus){
   const scr=S?S.screen:"start";
+  document.getElementById("gamehome").hidden=scr==="start";
   if(scr==="shift")SAVE.put();else if(scr==="report")SAVE.clear();
   app.innerHTML={start:startHTML,shift:shiftHTML,report:reportHTML,review:reviewHTML,depts:deptsHTML,lobby:lobbyHTML,teach:teachHTML,manual:manualHTML,legal:legalHTML,calconly:calcOnlyHTML}[scr]();
   if(focus){const h=app.querySelector(".desk h2, h2");if(h)h.focus({preventScroll:true});
@@ -2714,6 +2716,7 @@ const ACT={
  event(v){S.eventPick=+v;S.eventsDone.push({i:S.event,ok:SHIFTS[S.shift].events[S.event].opts[v][1]});(cur().ev=cur().ev||[]).push(S.eventsDone.at(-1).ok);render(true)},
  resume(){S.event=null;render(true)}
 };
+document.getElementById("gamehome").addEventListener("click",()=>{if(S&&S.screen==="shift")SAVE.put();ACT.home()}); // an open shift can be continued
 app.addEventListener("toggle",e=>{if(S&&e.target.classList.contains("ref"))S.ref=e.target.open},true);
 app.addEventListener("input",e=>{const x=e.target;if(x.dataset.cq)cur().calc.in[x.dataset.cq]=x.value});
 app.addEventListener("keydown",e=>{if(e.key==="Enter"&&e.target.matches("input[data-cq][type=text]"))calcCheck(false)});
