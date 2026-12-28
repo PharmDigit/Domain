@@ -229,6 +229,7 @@ fieldset{border:0;padding:0;margin:18px 0 0;display:flex;flex-wrap:wrap;gap:8px}
 .hero p.tagline{font-weight:700;color:#8fdccf;margin:0 0 8px}@media(min-width:861px){.home .hero{min-height:370px}}@media(min-width:701px){.hero{align-items:stretch}.hero>img{height:0;min-height:100%;object-fit:cover}.home .hero>div{padding-block:24px}}.foot a{color:var(--green);font-weight:600}
 .site{background:#0f342d}.site .wrap{display:block;padding-block:0}.site a{display:inline-flex;align-items:center;gap:7px;min-height:46px;color:#fff;font-weight:600;font-size:18px;text-decoration:none}.site a:hover{text-decoration:underline}.site a:focus-visible{outline:3px solid #8fdccf;outline-offset:-2px}@media print{.site{display:none}}
 .site button{min-height:46px;margin-left:22px;padding:0;background:none;border:0;color:#fff;font-size:18px;font-weight:600;font-family:inherit;cursor:pointer}.site button:hover{text-decoration:underline}.site button:focus-visible{outline:3px solid #8fdccf;outline-offset:-2px}.site button[hidden]{display:none}
+.setline{display:flex;align-items:center;gap:14px;margin-top:18px;font-weight:600}.setline select{flex:1;max-width:260px;font-weight:400}.sheet .calcline{margin-top:16px;justify-content:flex-start;gap:12px 24px}.setup .row{margin-top:22px}.setup img{height:280px;object-fit:cover}.hcard .in .row{margin-top:auto;padding-top:8px}.hcard .row .btn{min-width:130px}@media(max-width:860px){.setup img{display:none}}
 </style>
 </head>
 <body>
@@ -2053,7 +2054,7 @@ setInterval(()=>{tick(.5);
   if(S&&S.screen==="shift"&&S.active!==null&&!S.paused&&!document.hidden&&S.step!=="outcome"){const p=cur();p.sec=p.sec||{};p.sec[S.step]=(p.sec[S.step]||0)+.5;SAVE.n=(SAVE.n||0)+1;if(SAVE.n%10===0)SAVE.put()} // time per step; saved every 5 seconds
 },500);
 /* An unfinished shift is saved in this browser once a patient has been opened */
-const VERSION="December 28, 2026 (15)",SAVEV="December 28, 2026 (3)"; // change SAVEV only when old saved shifts would no longer work
+const VERSION="December 28, 2026 (16)",SAVEV="December 28, 2026 (3)"; // change SAVEV only when old saved shifts would no longer work
 const SAVE={key:"pharmacist-on-duty-shift",
  put(){if(!S||S.screen!=="shift"||!S.started)return;try{localStorage.setItem(this.key,JSON.stringify({v:SAVEV,s:S},(k,v)=>k==="c"&&v&&v.id&&v.rx?"@"+v.id:v))}catch(e){}},
  get(){try{let ok=true;const x=JSON.parse(localStorage.getItem(this.key),(k,v)=>{if(k==="c"&&typeof v==="string"&&v[0]==="@"){const c=ALL.find(c=>c.id===v.slice(1));if(!c)ok=false;return c}return v});return x&&x.v===SAVEV&&ok?x.s:null}catch(e){return null}},
@@ -2387,7 +2388,7 @@ function eventHTML(){
 function shiftHTML(){
   const p=S.active===null?null:cur();let main;
   if(S.paused)main=`<div class="sheet"><h2 tabindex="-1">Shift paused</h2><div class="row"><button class="btn" data-a="pause">Resume</button><button class="btn ghost" data-a="home">Save and go to the home page</button><button class="btn ghost" data-a="discard">Quit without saving</button></div></div>`;
-  else if(!p)main=`<div class="sheet"><h2 tabindex="-1">Who is next?</h2><p>${W().pick}</p></div>${S.shift==="retail"&&!S.started&&!S.again?missedHTML("retail"):""}`;
+  else if(!p)main=`<div class="sheet"><h2 tabindex="-1">Who is next?</h2><p>${W().pick}</p></div>`;
   else{
     const prof=p.profile?`<dl>${Object.entries(p.c.profile).map(([k,v])=>`<dt>${k}</dt><dd>${v}</dd>`).join("")}</dl>`:`<p class="mute">${p.c.name}, ${p.c.age}</p><button class="btn ghost" data-a="profile" style="margin-top:8px">Open ${W().profile.toLowerCase().replace("patient ","")}</button>`;
     main=`<div class="game"><div class="scene ${S.step==="outcome"&&p.harm?"harmed":""}">${S.step==="outcome"?`<span class="chip ${p.harm?"bad":solved(p)?"good":"mid"}">${p.harm?"Harmed":solved(p)?"Doing well":"Still needs help"}</span>`:""}${person(p.c.look,S.step!=="outcome"?p.pat:p.harm?0:p.route==="refuse"?40:101,S.shift,S.step==="outcome")}<div class="say" aria-live="polite"><b>${p.who}</b>${p.line}</div></div>
@@ -2410,10 +2411,17 @@ const missedHTML=k=>(n=>n?`<section class="teach missed"><div><h2>Practice misse
 /* Home page: both shifts use the same card, so they always look alike */
 function homeCard(k){
   const x=SHIFTS[k],hosp=k==="hospital";
-  const opts=hosp?[["","See all departments"],...Object.entries(DEPTS).filter(d=>d[1].open).map(([v,d])=>[v,d.title])]:LEVEL_OPTS;
   return `<article class="hcard"><img src="${PHOTOS[k+"_scene"]}" alt="${hosp?"Nurse checking a patient on a hospital ward":"Customers at the drop off and pick up counters of a pharmacy"}"><div class="in">
-   <h2>${x.title}</h2><p>${x.blurb}</p><p class="facts">${x.cases.length} patients. ${hosp?Object.values(DEPTS).filter(d=>d.open).length+" departments to choose from.":"5 at random each shift."}</p>
-   <div class="calcline"><label class="calcon"><input type="checkbox" data-calcon ${CALCON?"checked":""}>${hosp?"Include calculations":"Include price and calculations"}</label><button class="btn ghost calcgo" data-a="calconly" data-v="${k}">Practice calculations only</button></div><div class="pickrow"><label for="${hosp?"deptsel":"levelsel"}">${hosp?"Department":"Level"}</label><select id="${hosp?"deptsel":"levelsel"}">${opts.map(o=>`<option value="${o[0]}" ${!hosp&&o[0]===LEVEL?"selected":""}>${o[1]}</option>`).join("")}</select><button class="btn" ${hosp?'data-a="hosp"':'data-a="start" data-v="retail"'} aria-label="Start ${x.title}">Start</button></div></div></article>`;
+   <h2>${x.title}</h2><p>${x.blurb}</p><div class="row"><button class="btn" data-a="${hosp?"depts":"retail"}" aria-label="Start ${x.title}">Start</button></div></div></article>`;
+}
+/* Calculation choices: shown on the page after Start, for both shifts */
+const calcLine=k=>`<div class="calcline"><label class="calcon"><input type="checkbox" data-calcon ${CALCON?"checked":""}>${k==="hospital"?"Include calculations":"Include price and calculations"}</label><button class="btn ghost calcgo" data-a="calconly" data-v="${k}">Practice calculations only</button></div>`;
+function retailHTML(){
+  return `<header class="bar"><div class="wrap"><b>Retail shift</b><button data-a="home">Back</button></div></header><main class="wrap">${missedHTML("retail")}<section class="sheet setup"><div>
+  <h2 tabindex="-1" style="font-size:28px">Set up your retail shift</h2>
+  <div class="setline"><label for="levelsel">Level</label><select id="levelsel">${LEVEL_OPTS.map(o=>`<option value="${o[0]}" ${o[0]===LEVEL?"selected":""}>${o[1]}</option>`).join("")}</select></div>
+  ${calcLine("retail")}
+  <div class="row"><button class="btn" data-a="start" data-v="retail">Start the shift</button></div></div><img src="${PHOTOS.retail_scene}" alt="Customers at the drop off and pick up counters of a pharmacy"></section></main>`;
 }
 function startHTML(){
   return `<main class="wrap home"><header class="hero"><div><h1>PharmDuty</h1><p class="tagline">Virtual pharmacy simulator</p>
@@ -2427,6 +2435,7 @@ function startHTML(){
 function deptsHTML(){
   return `<header class="bar"><div class="wrap"><b>Hospital shift</b><button data-a="home">Back</button></div></header><main class="wrap">${missedHTML("hospital")}<section class="sheet">
   <h2 tabindex="-1" style="font-size:28px">Which department are you working in today?</h2>
+  ${calcLine("hospital")}
   <div class="depts">${Object.entries(DEPTS).map(([k,d])=>{const n=k==="central"?5:deptCases(k).length;
    return `<button class="dept" data-a="lobby" data-v="${k}" ${d.open?"":"disabled"}>${deptArt(k)}<b>${d.title}</b><span>${d.blurb}</span><span class="n">${d.open?n+" patients":"Not ready yet"}</span></button>`}).join("")}</div></section></main>`;
 }
@@ -2536,8 +2545,8 @@ function legalHTML(){
 }
 /* ---- User manual: numbers come from CONFIG, so they stay correct ---- */
 const MANUAL=()=>{const w=CONFIG.points,o=CONFIG.overall,pc=x=>Math.round(x*100)+"%",hosp=Object.values(DEPTS).filter(d=>d.open);return [
-["Start a shift",`<ul><li><b>Retail shift:</b> choose a level (easy, medium, hard or mixed), then press Start. You see 5 patients chosen at random, so you never know who is next.</li>
- <li><b>Hospital shift:</b> choose a department and press Start, or press Start to see all ${hosp.length} departments. You can read the names and diseases before you begin.</li>
+["Start a shift",`<ul><li><b>Retail shift:</b> press Start, choose a level (easy, medium, hard or mixed), then press “Start the shift”. You see 5 patients chosen at random, so you never know who is next.</li>
+ <li><b>Hospital shift:</b> press Start, then choose one of the ${hosp.length} departments. You can read the names and diseases before you begin.</li>
  <li><b>Central pharmacy</b> gives you 5 random patients from the whole hospital. Press “Choose five others” for a new group.</li></ul>
  <p>Some orders are dangerous and some are correct as written. Part of the skill is knowing which is which.</p>`],
 ["Work through a case",`<p>Choose a patient from the row at the top. You finish the steps first, and the outcome comes at the end, even if you made a mistake earlier. Each case has six steps. Some cases add a calculation step or a reporting step.</p><table><tr><th>Step</th><th>What you do</th></tr>
@@ -2549,11 +2558,11 @@ const MANUAL=()=>{const w=CONFIG.points,o=CONFIG.overall,pc=x=>Math.round(x*100)
  <tr><td><b>6. Outcome</b></td><td>See what happened to the patient, your score and the explanation.</td></tr></table>
  <ul><li><b>Sig:</b> prescriptions use pharmacy shorthand, such as BID and PRN. Press “Show in plain words” if you need help. The label is in plain words, so check that both say the same.</li><li><b>Quick reference:</b> open it below the questions for conversions, formulas and high-alert medicines.</li><li><b>Medication lists:</b> some cases show two lists side by side, such as home and hospital. Compare them line by line.</li><li><b>Report:</b> after some reactions and near misses that you handled safely, choose where to report it. MedWatch is for drugs, and VAERS is for vaccines. This is counted separately from the safety score.</li><li><b>Interruptions:</b> phone calls, insurance rejections, shortages and pickup questions appear while you work. Answer, then go back to your patient. The report shows how many you handled well.</li><li><b>Technician:</b> once in a shift, you divide tasks between the technician and yourself.</li></ul>`],
 ["Practice calculations",`<p>A “Calculate” step comes after the final check in many retail and hospital cases. It appears when you approve something to dispense. Vaccines, declined orders and a few other cases skip it. The order on that screen is for practice, and may differ from the one you approved.</p><ul>
- <li><b>Go straight to the math:</b> press “Practice calculations only” in the Retail or Hospital box. You get ${RETAIL_CASES.filter(c=>CALC[c.id]).length} retail prescriptions or ${HOSPITAL_CASES.filter(c=>CALC[c.id]).length} hospital orders in random order, with no patient case and no clock. These results are not saved in Performance.</li>
+ <li><b>Go straight to the math:</b> press Start in the Retail or Hospital box, then “Practice calculations only”. You get ${RETAIL_CASES.filter(c=>CALC[c.id]).length} retail prescriptions or ${HOSPITAL_CASES.filter(c=>CALC[c.id]).length} hospital orders in random order, with no patient case and no clock. These results are not saved in Performance.</li>
  <li><b>What you practice:</b> reading abbreviations such as BID and PRN, spotting unsafe ones, and working out the quantity, days’ supply, dose and price. Hospital orders add infusion rates and dilutions.</li>
  <li><b>Check my answers:</b> wrong answers get a hint, and you can try again. “Show the solutions” gives every step of the math.</li>
  <li><b>Score:</b> calculations are counted separately. They never change the safety score or use the clock.</li>
- <li><b>Turn it off:</b> uncheck “Include calculations” on the home page. It applies to both shifts.</li>
+ <li><b>Turn it off:</b> uncheck “Include calculations” (hospital) or “Include price and calculations” (retail) on the page after Start. It applies to both shifts.</li>
  <li><b>Prices are made up.</b> The dispensing fee is ${usd(CONFIG.dispensingFee)}. To use your own numbers, open the file in a text editor and change <code>dispensingFee</code> or the last number in each <code>sold</code> line. The answers update by themselves.</li></ul><h4>Abbreviation list</h4>${abbrHTML()}`],
 ["Set the clock",`<p>The clock settings are at the top of the screen during a shift.</p><ul>
  <li><b>Time per case:</b> choose from ${CONFIG.timeChoices[0]} to ${CONFIG.timeChoices[CONFIG.timeChoices.length-1]} minutes. The game starts at 6 minutes and remembers your choice in this browser.</li>
@@ -2668,7 +2677,7 @@ function render(focus){
   const scr=S?S.screen:"start";
   document.getElementById("gamehome").hidden=scr==="start";
   if(scr==="shift")SAVE.put();else if(scr==="report")SAVE.clear();
-  app.innerHTML={start:startHTML,shift:shiftHTML,report:reportHTML,review:reviewHTML,depts:deptsHTML,lobby:lobbyHTML,teach:teachHTML,manual:manualHTML,legal:legalHTML,calconly:calcOnlyHTML}[scr]();
+  app.innerHTML={start:startHTML,shift:shiftHTML,report:reportHTML,review:reviewHTML,depts:deptsHTML,retail:retailHTML,lobby:lobbyHTML,teach:teachHTML,manual:manualHTML,legal:legalHTML,calconly:calcOnlyHTML}[scr]();
   if(focus){const h=app.querySelector(".desk h2, h2");if(h)h.focus({preventScroll:true});
     const d=$(".desk");if(d&&innerWidth<861&&S.step!=="collect")(app.querySelector(".panel")||d).scrollIntoView({block:"start"});else scrollTo(0,0)}
 }
@@ -2696,7 +2705,7 @@ const ACT={
  calccheck(){calcCheck(false)},calcshow(){calcCheck(true)},
  manual(){S={screen:"manual"};render(true)},legal(){S={screen:"legal"};render(true)},feedback(v){fbOpen(v)},printpage(){window.print()},jump(v){const h=$("#man"+v);h.scrollIntoView();h.focus({preventScroll:true})},
  start(v){const [k,d]=v.split("|"),l=$("#levelsel");if(l)LEVEL=l.value;startShift(k,CLOCK,d,k==="retail"?LEVEL:"")},
- hosp(){const d=$("#deptsel").value;d?ACT.lobby(d):ACT.depts()},
+ retail(){S={screen:"retail"};render(true)},
  teach(v){T.wipe=false;T.tab=v;S={screen:"teach"};render(true)},
  answers(v){T.show=v==="all"?ALL.map(c=>c.id):v==="sel"?[...T.sel]:[v];S={screen:"review"};render(true)},
  pick(v){v==="none"?T.sel.clear():shownCases().forEach(c=>T.sel.add(c.id));render()},
