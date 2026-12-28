@@ -2859,7 +2859,7 @@ window.PDPROMO = (function () {
     <h2>3. Data Summary</h2>
     <ul>
       <li>Health data: Not collected</li>
-      <li>Personal information: Email address, only if you create an account to buy a pass</li>
+      <li>Personal information: Email address, if you create an account to buy a pass; name, email address and message, if you write to us through a form on this website</li>
       <li>Financial information: Processed by Stripe; PharmDigit never receives or stores card numbers</li>
       <li>Location data: Not collected</li>
       <li>Identifiers: An account ID, only if you create an account</li>
@@ -2868,7 +2868,7 @@ window.PDPROMO = (function () {
     <h2>4. Tracking</h2>
     <p>Our Apps do not track users across apps, websites, or services. We do not use advertising identifiers or cross-app tracking technologies.</p>
     <h2>5. Data Sharing</h2>
-    <p>We do not sell or rent user data. Account sign-in is provided by Google Firebase Authentication, pass records are stored in Google Cloud Firestore, and payments are processed by Stripe, each under its own privacy policy. We do not have access to study records stored on your device.</p>
+    <p>We do not sell or rent user data. Account sign-in is provided by Google Firebase Authentication, pass records are stored in Google Cloud Firestore, and payments are processed by Stripe, each under its own privacy policy. Messages sent through a form on this website are delivered to us by email by Web3Forms. We do not have access to study records stored on your device.</p>
     <h2>6. Children's Privacy</h2>
     <p>Our Apps are not intended for children under the age of 13. We do not knowingly collect data from children.</p>
     <h2>7. Data Deletion</h2>
@@ -3120,19 +3120,43 @@ function hideLegal(type) {
   if (el) { el.classList.remove('open'); document.body.style.overflow = ''; }
 }
 
-/* ── Contact form ── */
-document.getElementById('contact-form').addEventListener('submit', e => {
+/* ── Contact form (delivered to support@pharmdigit.com by Web3Forms; the access key is public by design) ── */
+document.getElementById('contact-form').addEventListener('submit', async e => {
   e.preventDefault();
-  const email = document.getElementById('contact-email').value;
-  const btn = e.target.querySelector('.form-submit');
+  const form = e.target, val = id => document.getElementById(id).value.trim();
+  const name = val('contact-name'), email = val('contact-email'), topic = val('contact-subject') || 'General Inquiry', message = val('contact-message');
+  const btn = form.querySelector('.form-submit');
+  let note = form.querySelector('.form-note');
+  if (!note) {
+    note = document.createElement('p');
+    note.className = 'form-note';
+    note.setAttribute('role', 'alert');
+    note.style.cssText = 'font-size:14px;color:#b42318;margin-top:14px';
+    form.appendChild(note);
+  }
+  note.textContent = '';
+  if (!name || !message) { note.textContent = 'Please enter your name and a message.'; return; }
   btn.textContent = 'Sending...'; btn.disabled = true;
-  setTimeout(() => {
-    e.target.innerHTML = `<div style="text-align:center;padding:32px 0">
+  const stop = new AbortController(), timer = setTimeout(() => stop.abort(), 20000);
+  try {
+    const res = await fetch('https://api.web3forms.com/submit', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
+      body: JSON.stringify({ access_key: 'a00b344f-0f28-442b-a309-b8a112a9ccf9', subject: 'PharmDigit website: ' + topic, from_name: 'PharmDigit website', name, email, topic, message }),
+      signal: stop.signal
+    });
+    const out = await res.json();
+    if (!res.ok || out.success === false) throw new Error('not sent');
+    form.innerHTML = `<div style="text-align:center;padding:32px 0" role="status">
       <div style="font-size:40px;margin-bottom:16px">✅</div>
-      <h3 style="font-family:var(--font-serif);font-size:22px;color:var(--gray-900);margin-bottom:10px">Message Received</h3>
-      <p style="font-size:15px;color:var(--gray-500)">We'll be in touch at <strong>${email}</strong>.</p>
+      <h3 style="font-family:var(--font-serif);font-size:22px;color:var(--gray-900);margin-bottom:10px">Message Sent</h3>
+      <p style="font-size:15px;color:var(--gray-500)">We'll be in touch at <strong></strong>.</p>
     </div>`;
-  }, 1200);
+    form.querySelector('strong').textContent = email;
+  } catch (err) {
+    btn.textContent = 'Send Message'; btn.disabled = false;
+    note.innerHTML = 'Your message was not sent. Please try again, or email <a href="mailto:support@pharmdigit.com">support@pharmdigit.com</a>.';
+  } finally { clearTimeout(timer); }
 });
 
 /* ── Init ── */
