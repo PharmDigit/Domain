@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>PharmDuty | Free Pharmacy Simulator &amp; Patient Cases | PharmDigit</title>
-<meta name="description" content="Free pharmacy simulation game for PharmD students: 79 retail and hospital patient cases, prescription checks, dosage calculations, counseling and NAPLEX prep.">
+<meta name="description" content="Free pharmacy simulation game for PharmD students: 85 retail and hospital patient cases, prescription checks, dosage calculations, counseling and NAPLEX prep.">
 <meta name="keywords" content="PharmDuty, pharmacy simulator, virtual pharmacy simulator, pharmacy simulation game, pharmacy game, pharmacist simulator, pharmacist game, virtual patient cases, pharmacy patient cases, PharmD patient cases, community pharmacy simulation, retail pharmacy practice, hospital pharmacy cases, clinical pharmacy cases, prescription verification practice, medication error practice, drug interaction cases, patient counseling practice, pharmacy sig codes, pharmacy abbreviations, pharmacy calculations practice, NAPLEX practice cases, NAPLEX preparation, NAPLEX review, IPPE and APPE preparation, PharmD students, pharmacy students, pharmacy school, PharmDigit">
 <meta name="robots" content="index, follow">
 <link rel="canonical" href="https://www.pharmdigit.com/pharmduty/">
@@ -20,7 +20,7 @@
 <meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="theme-color" content="#17493f">
-<script type="application/ld+json">{"@context":"https://schema.org","@type":"WebApplication","name":"PharmDuty","alternateName":"PharmDuty: Virtual Pharmacy Simulator","url":"https://www.pharmdigit.com/pharmduty/","applicationCategory":"EducationalApplication","operatingSystem":"Any (web browser)","description":"PharmDuty is a free virtual pharmacy simulator for PharmD students and pharmacists, with 29 retail and 50 hospital patient cases in which players check prescriptions, find drug therapy problems, do dosage and price calculations, and counsel patients.","image":"https://www.pharmdigit.com/images/og-pharmduty.jpg","inLanguage":"en","isAccessibleForFree":true,"keywords":"pharmacy simulator, pharmacy simulation game, virtual patient cases, NAPLEX practice cases, prescription verification, patient counseling, pharmacy calculations","audience":{"@type":"EducationalAudience","educationalRole":"student"},"offers":[{"@type":"Offer","name":"Free to play","price":"0","priceCurrency":"USD"}],"publisher":{"@type":"Organization","name":"PharmDigit Technologies Inc.","url":"https://www.pharmdigit.com/"}}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"WebApplication","name":"PharmDuty","alternateName":"PharmDuty: Virtual Pharmacy Simulator","url":"https://www.pharmdigit.com/pharmduty/","applicationCategory":"EducationalApplication","operatingSystem":"Any (web browser)","description":"PharmDuty is a free virtual pharmacy simulator for PharmD students and pharmacists, with 32 retail and 53 hospital patient cases in which players check prescriptions, find drug therapy problems, do dosage and price calculations, and counsel patients.","image":"https://www.pharmdigit.com/images/og-pharmduty.jpg","inLanguage":"en","isAccessibleForFree":true,"keywords":"pharmacy simulator, pharmacy simulation game, virtual patient cases, NAPLEX practice cases, prescription verification, patient counseling, pharmacy calculations","audience":{"@type":"EducationalAudience","educationalRole":"student"},"offers":[{"@type":"Offer","name":"Free to play","price":"0","priceCurrency":"USD"}],"publisher":{"@type":"Organization","name":"PharmDigit Technologies Inc.","url":"https://www.pharmdigit.com/"}}</script>
 <!--
   FILE STRUCTURE
   1. STYLE     look of the pharmacy, then PHOTOS (patient pictures)
@@ -883,7 +883,58 @@ const RETAIL_CASES=[
  counsel:[["Skip the lunch dose if the box is running low",0],["Prime with 2 units before each injection",1],["Eat within 5 to 10 minutes after you inject",1],["Freeze the extra pens so they last longer",0],["Keep the open pen at room temperature, and discard it after 28 days",1],["Share a pen with family if you change the needle",0]],
  happy:"The box lasts the month, with a little to spare. Three months later his A1c is 7.8%.",
  why:"Each injection uses 22 units plus 2 to prime, so 24 units three times a day is 72 units a day. Five pens hold 1,500 units, and 1,500 ÷ 72 is about 20 days. A wrong days' supply causes refill rejections, and patients ration insulin to cope. Billing the true days' supply matters as much as the quantity.",
- source:"Insulin aspart pen instructions for use; pharmaceutical calculations (days' supply)"}
+ source:"Insulin aspart pen instructions for use; pharmaceutical calculations (days' supply)"},
+{id:"pred",level:"M",nx:"2.A.2",name:"Eli Song",age:"4 years",look:{skin:"#f0cba8",hair:"#1f1a18",top:"#2f6b4f",style:"long",f:1,child:{skin:"#f0cba8",hair:"#1f1a18",top:"#e0b23c"}},speaker:"Eli's mother",
+ opening:"He was wheezing all night. The clinic said this syrup would calm his lungs.",
+ rx:{drug:"Prednisolone 15 mg/5 mL solution",sig:"Give 10 mL (30 mg) by mouth twice daily for 5 days",qty:"100 mL",prescriber:"Dr. Farrow",for:"Asthma attack"},
+ profile:{Allergies:"None known",Medications:"Albuterol inhaler with a spacer, as needed",Conditions:"Asthma",Labs:"No weight on file"},
+ questions:[["weight","What did he weigh at the clinic?","33 pounds, with his shoes off."],["past","Has he had this syrup before?","Once, last winter. It was a much smaller spoon."],["breath","How is his breathing now?","Better since the inhaler. He is talking and asking for snacks."],
+  ["vaccine","Has he been near anyone with chickenpox?","No, and he has had his shots."],["pet","Do you have pets at home?","A goldfish. He tells everyone it is a shark."]],
+ key:[["weight"],["past","profile"]],
+ findings:[["Prednisolone cannot be given with an albuterol inhaler",0],["Five days is too short, so he needs three weeks",0],["The daily dose is twice the most he should get for his weight",1],["Children under 6 cannot take a steroid by mouth",0]],
+ asWritten:"Eli gets 60 mg a day. He cannot sleep, screams for hours, and vomits. His mother stops the syrup, and the wheezing is back by the weekend.",
+ calls:[{say:"Keep 10 mL twice daily, but stop after 3 days",ok:0,reply:"Shorter is safer. Fine.",rx:{sig:"Give 10 mL (30 mg) by mouth twice daily for 3 days",qty:"60 mL"},harm:"Each day is still a double dose. Eli is awake, angry and vomiting by the second night."},
+  {say:"Change it to 5 mL (15 mg) twice daily, which is 2 mg/kg a day",ok:1,reply:"I worked it out per dose and not per day. Thank you. Yes, 5 mL.",rx:{sig:"Give 5 mL (15 mg) by mouth twice daily for 5 days",qty:"50 mL"}},
+  {say:"Change it to 1 mL twice daily, to be gentle",ok:0,reply:"If you think that is enough.",rx:{sig:"Give 1 mL (3 mg) by mouth twice daily for 5 days",qty:"10 mL"},harm:"That is 0.4 mg/kg a day, which is too little. Eli is in the emergency room two nights later."}],
+ refuse:"Eli goes home with only his inhaler. By midnight it is not enough, and an ambulance comes.",
+ counsel:[["Give it with food, and measure it with the oral syringe",1],["Stop the albuterol while he takes this",0],["Give all 5 days, even if he feels better sooner",1],["Double the next dose if you miss one",0],["Get help right away if he works hard to breathe or cannot speak",1],["A kitchen spoon is close enough to 5 mL",0]],
+ happy:"Eli sleeps through the second night. The goldfish has been renamed Doctor Shark.",
+ why:"33 lb ÷ 2.2 = 15 kg. For an asthma attack, a child needs 1 to 2 mg/kg a day, and no more than 60 mg a day. So the most for Eli is 30 mg a day, or 15 mg (5 mL) twice daily. The order gave 60 mg a day, which is 4 mg/kg. Check if mg/kg means each dose or the whole day. The weight was missing, so you had to ask.",
+ source:"NAEPP Expert Panel Report 3 (oral steroid bursts in children); prednisolone oral solution prescribing information"},
+{id:"apap",level:"M",nx:"3.F",name:"Terrence Boyd",age:47,look:{skin:"#7b4e36",hair:"#1d1715",top:"#24508c",style:"buzz",beard:1},
+ opening:"I threw my back out lifting a washing machine. Tylenol is not touching it.",
+ rx:{drug:"Hydrocodone/acetaminophen 5/325 mg tablets",sig:"Take 2 tablets by mouth every 6 hours as needed for back pain",qty:"24 tablets",prescriber:"Dr. Grant",for:"Severe back strain, 3 days"},
+ profile:{Allergies:"Naproxen (hives)",Medications:"No prescription medicines",Conditions:"Healthy",Labs:"SCr 0.9; liver tests normal. State monitoring program: no opioids"},
+ questions:[["otc","How are you taking the Tylenol?","The 8-hour kind, 650 milligrams. Two caplets, three times a day, and I plan to keep going."],["drink","Do you drink alcohol?","Not in ten years."],["sleep","Do you take anything for sleep or nerves?","No, nothing."],
+  ["legs","Any numb legs, or trouble with your bladder?","No, it is only sore across the back."],["machine","Did the washing machine survive?","Better than I did."]],
+ key:[["otc"],["drink","profile"]],
+ findings:[["Hydrocodone cannot be used by someone with a naproxen allergy",0],["With his Tylenol, he would take far too much acetaminophen each day",1],["Two tablets of 5/325 mg is too much for any single dose",0],["Back pain can never be treated with an opioid",0]],
+ asWritten:"Terrence takes both for three days. On day four he is yellow and vomiting, and his liver is failing.",
+ calls:[{say:"Change to 10/325 mg tablets, same directions, so he does not need the Tylenol",ok:0,reply:"Stronger should cover it.",rx:{drug:"Hydrocodone/acetaminophen 10/325 mg tablets"},harm:"That doubles his opioid dose, and nobody told him to stop the Tylenol. He is found hard to wake, with a failing liver."},
+  {say:"Keep both, and check his liver tests next week",ok:0,reply:"We will keep an eye on it.",rx:{},harm:"Next week is too late. His liver is injured by the third day."},
+  {say:"Stop the Tylenol, and add “no other acetaminophen” to the directions",ok:1,reply:"He never mentioned the Tylenol. Yes, stop it, and put that on the label.",rx:{sig:"Take 2 tablets by mouth every 6 hours as needed for back pain. No more than 8 tablets a day. No other acetaminophen"}}],
+ refuse:"Terrence leaves with nothing but advice he did not hear. He doubles his Tylenol at home.",
+ counsel:[["Stop the Tylenol, and check cold and flu products for acetaminophen",1],["Take an extra Tylenol if the tablets wear off early",0],["Do not drive or drink alcohol while you take it",1],["Take all 24 tablets, even when the pain is gone",0],["Lock it up, and take the leftovers to a drug take-back site",1],["Share it with a friend who has the same pain",0]],
+ happy:"Terrence is walking straight by day three. He hires movers for the dryer.",
+ why:"The prescription allows 8 tablets a day: 8 × 325 = 2,600 mg of acetaminophen. His Tylenol adds 6 × 650 = 3,900 mg. Together that is 6,500 mg, and the most for a healthy adult is 4,000 mg a day from all products. Many experts prefer 3,000 mg. The label showed nothing wrong, so you had to ask what he takes over the counter.",
+ source:"Hydrocodone/acetaminophen prescribing information (liver injury warning); FDA acetaminophen safety information"},
+{id:"adhere",level:"M",nx:"3.E.2",name:"Leon Pruitt",age:61,look:{skin:"#e0ad88",hair:"#8b837b",top:"#59632f",style:"bald",stache:1},
+ opening:"My pressure is still up, so the doctor gave me one more pill. I drive a truck, so make it quick.",
+ rx:{drug:"Amlodipine 10 mg tablets",sig:"Take 1 tablet by mouth once daily. Add to lisinopril/hydrochlorothiazide",qty:"30 tablets",prescriber:"Dr. Amato",for:"High blood pressure, not controlled"},
+ profile:{Allergies:"None known",Medications:"Lisinopril/hydrochlorothiazide 20/25 mg once daily",Conditions:"Hypertension",Refills:"Last 180 days: lisinopril/hydrochlorothiazide, 3 fills of 30 days each",Labs:"Blood pressure 164/96 today; potassium 4.3; SCr 1.0"},
+ questions:[["miss","How often do you miss your blood pressure pill?","Every day I drive. It makes me stop for a bathroom all morning."],["side","Any cough or swelling from it?","No. Only the bathroom thing."],["dizzy","Do you ever get dizzy?","On my days off, if I stand up too fast."],
+  ["salt","How is your diet on the road?","Diners, mostly. I like the soup."],["route","Where do you drive?","Up and down the coast. The view is the best part."]],
+ key:[["profile"],["miss"]],
+ findings:[["Amlodipine cannot be taken with lisinopril",0],["His potassium is too low for a third medicine",0],["He should not be treated until his pressure is over 180",0],["He takes his current pill only about half the time, so it has not really failed",1]],
+ asWritten:"On driving days Leon still skips the old pill. On his day off he takes everything at once, faints on the stairs, and breaks his hip.",
+ calls:[{say:"Refills cover half the days, because of the water pill. Replace it with amlodipine/benazepril 5/20 mg once daily",ok:1,reply:"I thought the pills had stopped working. One capsule and no water pill. Yes, and I will see him in four weeks.",rx:{drug:"Amlodipine/benazepril 5/20 mg capsules",sig:"Take 1 capsule by mouth once daily. Stop the lisinopril/hydrochlorothiazide",qty:"30 capsules"}},
+  {say:"Start with amlodipine 5 mg, and keep the rest the same",ok:0,reply:"A lower start. Fine.",rx:{drug:"Amlodipine 5 mg tablets"},harm:"Leon still skips the water pill whenever he drives. Three months later, his pressure is 170 and he has a stroke at a truck stop."},
+  {say:"Use furosemide 20 mg instead of amlodipine",ok:0,reply:"A stronger water pill, then.",rx:{drug:"Furosemide 20 mg tablets",sig:"Take 1 tablet by mouth once daily. Add to lisinopril/hydrochlorothiazide"},harm:"Now there are two reasons to stop for a bathroom. Leon stops both, and has a stroke that winter."}],
+ refuse:"Leon drives off with no new medicine and no reason. His pressure stays high.",
+ counsel:[["Take one capsule every day, on driving days too",1],["Take the old pill on the days that you are home",0],["Tell us about a dry cough or swollen ankles",1],["Take two capsules after a day with a lot of salt",0],["Come back in about 4 weeks for a pressure and blood test check",1],["Stop when your pressure is normal",0]],
+ happy:"Four weeks later his pressure is 128/78, and he has not missed a day. He leaves a postcard of the coast.",
+ why:"Three 30-day fills in 180 days is 90 ÷ 180 = 50% of days covered. The usual goal is 80% or more. Before you add a drug, find out if the patient takes the ones he has, and why not. A diuretic does not suit every job. This capsule has no diuretic and is one pill a day. Benazepril is the same kind of drug as lisinopril, so he must stop the old pill.",
+ source:"ACC/AHA high blood pressure guideline (adherence, single-pill combinations); Pharmacy Quality Alliance (proportion of days covered)"}
 ];
 
 const HOSPITAL_CASES=[
@@ -1746,7 +1797,58 @@ const HOSPITAL_CASES=[
  counsel:[["Call us if he has tingling, cramps or a new rhythm",1],["Look at the albumin before treating a low total calcium",1],["Give the calcium anyway if the lab calls again",0],["Send the ionized calcium, which does not depend on albumin",1],["Stop checking calcium for the rest of his stay",0],["Give him milk with every dose of digoxin",0]],
  happy:"The ionized calcium comes back normal. Philip wins the next three hands, honestly or not.",
  why:"About 40% of calcium rides on albumin, so a low albumin makes the total look low. Corrected calcium = 7.6 + 0.8 × (4 − 2.0) = 9.2 mg/dL, which is normal. The formula is only an estimate, so confirm with an ionized calcium, above all in very sick patients. No symptoms and a normal QT fit with that.",
- source:"Payne corrected calcium formula; calcium gluconate injection prescribing information (digoxin warning)"}
+ source:"Payne corrected calcium formula; calcium gluconate injection prescribing information (digoxin warning)"},
+{id:"dobut",dept:"cardio",dx:"Heart failure with shock",level:"M",nx:"1.C",name:"Alfred Nyberg",age:72,look:{skin:"#e6bd9b",hair:"#6a4a32",top:"#3f7f9a",style:"neat",nurse:1},speaker:"Nurse Tate",
+ opening:"His hands are cold and his pressure is 86 over 52. Can I hang the dobutamine?",
+ rx:{drug:"Dobutamine 500 mg in 250 mL D5W",sig:"5 mcg/kg/min IV (24 mL/hour)",qty:"start now",prescriber:"Dr. Osei",for:"Cardiogenic shock"},
+ profile:{Allergies:"None known",Medications:"Furosemide IV; metoprolol succinate (on hold)",Conditions:"Heart failure, ejection fraction 15%",Labs:"Weight 80 kg; lactate 3.9; potassium 4.4; SCr 1.7"},
+ questions:[["weight","Is 80 kilos his weight today?","Yes, bed scale, an hour ago."],["rhythm","What is his heart rhythm?","Sinus, 96, with a few extra beats."],["line","What line will you use?","The central line in his neck. It is checked and ready."],
+  ["urine","Is he making urine?","Barely. 20 mL this past hour."],["wife","Is his wife here?","Yes. She is knitting him a hat, because his head gets cold."]],
+ key:[["profile","weight"],["rhythm","line"]],
+ findings:[["Dobutamine cannot be used in heart failure",0],["The pump rate gives twice the dose that is ordered",1],["Dobutamine must be mixed in normal saline, never in dextrose",0],["His weight means he needs 24 mcg/kg/min",0]],
+ asWritten:"Alfred gets 10 mcg/kg/min from the first minute. His heart races to 160 and slips into a deadly rhythm.",
+ calls:[{say:"Change the order to 2.5 mcg/kg/min, and leave the pump at 24 mL/hour",ok:0,reply:"Lower is safer. Fine.",rx:{sig:"2.5 mcg/kg/min IV (24 mL/hour)"},harm:"The pump still runs at 24 mL/hour, so he now gets four times the dose on the order. His heart races into a dangerous rhythm."},
+  {say:"Keep 24 mL/hour, and make the bag twice as strong",ok:0,reply:"If the bag is the problem, go ahead.",rx:{drug:"Dobutamine 1,000 mg in 250 mL D5W"},harm:"A stronger bag at the same rate gives 20 mcg/kg/min. His heart stops ten minutes later."},
+  {say:"Keep 5 mcg/kg/min, and run it at 12 mL/hour",ok:1,reply:"I wrote the mg per hour as mL per hour. Good catch. 12 it is.",rx:{sig:"5 mcg/kg/min IV (12 mL/hour)"}}],
+ refuse:"The order bounces back without a reason. His kidneys and liver go without blood flow while everyone calls everyone.",
+ counsel:[["Program the pump with 80 kg and mcg/kg/min, and have a second nurse check it",1],["Watch his heart rhythm, and call for more extra beats or a rate over 120",1],["Run sodium bicarbonate through the same line",0],["Restart metoprolol today to slow his heart",0],["Call us if his pressure falls or his chest hurts",1],["Turn it off at once when his hands feel warm",0]],
+ happy:"His hands are warm by noon, and the urine bag is filling. So is the hat.",
+ why:"5 mcg × 80 kg × 60 minutes = 24,000 mcg, or 24 mg an hour. The bag holds 500 mg in 250 mL, which is 2 mg/mL. So the pump rate is 24 ÷ 2 = 12 mL/hour. The prescriber wrote mg per hour as mL per hour. Work out every drip rate again yourself, and carry the units all the way through.",
+ source:"Dobutamine injection prescribing information; ISMP safe practice guidance for smart infusion pumps"},
+{id:"vlevel",dept:"id",dx:"Kidney injury on vancomycin",level:"H",nx:"1.A.2",name:"Bruno Keller",age:59,look:{skin:"#f3d0b3",hair:"#d9b56c",top:"#1f5f7a",style:"long",nurse:1,f:1},speaker:"Nurse Reyes",
+ opening:"His vancomycin level is coming down, so the resident wants to restart it now.",
+ rx:{drug:"Vancomycin 1,250 mg in 250 mL normal saline",sig:"1,250 mg IV every 12 hours, restart now",qty:"first dose now",prescriber:"Dr. Castell",for:"MRSA bone infection, day 6"},
+ profile:{Allergies:"None known",Medications:"Vancomycin (last dose the day before yesterday); oxycodone as needed",Conditions:"Bone infection, acute kidney injury",Labs:"Weight 84 kg; SCr 2.6 (0.9 on day 1). Vancomycin: 40 mg/L at 8 a.m. yesterday, 25 mg/L at 8 a.m. today","Hospital protocol":"Unstable kidney function: no fixed schedule. Give one dose when the level is 15 mg/L or less"},
+ questions:[["dose","Has he had any vancomycin between the two levels?","No, not a drop. We stopped it the day before yesterday."],["urine","How much urine is he making?","About half of normal, but better than yesterday."],["others","Is he on anything else that is hard on the kidneys?","Not now. They stopped his ibuprofen on day four."],
+  ["fever","Does he have a fever?","No, not for two days."],["tv","Is he resting well?","He is watching a cooking show and correcting the chef."]],
+ key:[["profile"],["dose"]],
+ findings:[["His level is still too high, and his kidneys clear the drug far too slowly for every 12 hours",1],["Vancomycin does not work against MRSA in bone",0],["The level is too low, so the dose should be doubled",0],["Vancomycin can never be used again after a kidney injury",0]],
+ asWritten:"The level climbs past 60. Bruno's kidneys stop working, and he starts dialysis.",
+ calls:[{say:"Give 1,250 mg every 24 hours instead",ok:0,reply:"Once a day, then. Fine.",rx:{sig:"1,250 mg IV every 24 hours, restart now"},harm:"His half-life is about 35 hours, so the drug still builds up. His creatinine reaches 5."},
+  {say:"Hold it. At this speed he reaches 15 in about 26 hours. Check a level tomorrow morning, then dose",ok:1,reply:"That is a clear plan. Hold it, repeat the level in the morning, and call me with the number.",noDispense:true},
+  {say:"Give one dose now, and check a level in 3 days",ok:0,reply:"One dose cannot hurt.",rx:{sig:"1,250 mg IV once, now. Level in 3 days"},harm:"The dose lands on top of a level of 25. By the time anyone looks, he needs dialysis."}],
+ refuse:"The dose is stopped, but nobody plans a level. Three days later there is no drug left in his blood, and the fever is back.",
+ counsel:[["Draw the next level tomorrow morning, and write down the exact time",1],["Give the dose first, then draw the level",0],["Tell us if his urine drops or his creatinine rises",1],["Give ibuprofen if the leg hurts",0],["Do not restart a fixed schedule until his kidneys are steady",1],["Stop checking levels, since the number is going down",0]],
+ happy:"The next level is 15.8. He gets one dose that afternoon, and his creatinine starts to fall. The chef remains wrong.",
+ why:"With no dose in between, the two levels give you his real clearance. k = ln(40 ÷ 25) ÷ 24 hours = 0.0196 per hour. Half-life = 0.693 ÷ 0.0196 = about 35 hours, while healthy kidneys take about 6. Time to reach 15 = ln(25 ÷ 15) ÷ 0.0196 = about 26 hours. His kidney function is changing, so this is only a guide. Always confirm with a new level.",
+ source:"ASHP/IDSA vancomycin guideline (2020); first-order elimination equations. The 15 mg/L cut-off is this hospital's protocol, and others differ"},
+{id:"tpa",dept:"neuro",dx:"Stroke, 80 minutes ago",level:"H",nx:"2.A.2",name:"Colette Marsh",age:68,look:{skin:"#7b4e36",hair:"#1d1715",top:"#1f6b52",style:"curls",nurse:1,f:1},speaker:"Nurse Diaz",
+ opening:"Stroke team! The CT shows no bleeding. I need the alteplase, fast.",
+ rx:{drug:"Alteplase 100 mg",sig:"100 mg IV over 2 hours",qty:"STAT",prescriber:"Dr. Vance",for:"Acute ischemic stroke"},
+ profile:{Allergies:"None known",Medications:"Amlodipine 5 mg daily; no blood thinners",Conditions:"Hypertension",Labs:"Weight 62 kg (stated by her husband); glucose 118; platelets 240; INR 1.0; CT: no bleeding"},
+ questions:[["last","When was she last seen well?","Eighty minutes ago. Her husband was making coffee with her."],["weight","Have you weighed her?","Yes, on the stretcher scale. 62 kilos."],["bp","What is her blood pressure?","168 over 92, after one dose of labetalol."],
+  ["speech","What are her symptoms?","Her right arm is weak, and she cannot find her words."],["husband","Is her husband with her?","He is holding her hand and will not let go."]],
+ key:[["profile","weight"],["last","bp"]],
+ findings:[["Alteplase cannot be given until 6 hours after the stroke starts",0],["Her blood pressure rules out alteplase",0],["The order uses the lung clot dose, which is too much for a stroke",1],["She must stop amlodipine for a week first",0]],
+ asWritten:"Colette gets almost twice the stroke dose. An hour later she stops responding. The CT now shows a large bleed.",
+ calls:[{say:"Cap it at the 90 mg maximum: 9 mg bolus, then 81 mg over 60 minutes",ok:0,reply:"90 for stroke, right. Go.",rx:{drug:"Alteplase 90 mg",sig:"9 mg IV bolus over 1 minute, then 81 mg IV over 60 minutes"},harm:"90 mg is the ceiling, not the dose. At 62 kg she gets far too much and bleeds into her brain."},
+  {say:"Give aspirin 325 mg now instead",ok:0,reply:"If you are worried about bleeding, all right.",rx:{drug:"Aspirin 325 mg",sig:"325 mg once, now"},harm:"Aspirin does not open the artery, and the time to treat her runs out. She does not get her words back."},
+  {say:"Use 0.9 mg/kg: 55.8 mg in all. 5.6 mg bolus, then 50.2 mg over 60 minutes",ok:1,reply:"I clicked the wrong order set. Yes, the stroke dose. Send it up!",rx:{drug:"Alteplase 55.8 mg",sig:"5.6 mg IV bolus over 1 minute, then 50.2 mg IV over 60 minutes"}}],
+ refuse:"The order bounces back while the clock runs. By the time it is fixed, it is too late to treat her.",
+ counsel:[["No aspirin or blood thinners for 24 hours, until the repeat scan is clear",1],["Give aspirin right after the infusion ends",0],["Stop the infusion and call for a bad headache, vomiting or a sudden change",1],["Shake the vial hard to dissolve it",0],["Check her often, and keep her pressure below 180 over 105",1],["Mix it in the same bag as her other medicines",0]],
+ happy:"By evening Colette asks for coffee, by name. Her husband finally lets go of her hand, to get it.",
+ why:"For a stroke, alteplase is 0.9 mg/kg, and never more than 90 mg. 0.9 × 62 = 55.8 mg. Give 10% (5.6 mg) over 1 minute and the rest (50.2 mg) over 60 minutes. The 100 mg over 2 hours on this order is the dose for a large lung clot. Bleeding in the brain is the main danger, so use a measured weight and check the reason for the order. Some hospitals use tenecteplase instead, with a different dose.",
+ source:"Alteplase (Activase) prescribing information; AHA/ASA acute ischemic stroke guideline"}
 ];
 
 /* ============================ 4. EVENTS ============================
@@ -1805,6 +1907,18 @@ const HOSPITAL_EVENTS=[
    sold   [number of units charged, unit name, price per unit]
    share  optional: % of the total that the patient pays       otc  true = no dispensing fee                    */
 const CALC={
+pred:{rx:"Prednisolone 15 mg/5 mL solution. 15 mg PO BID × 5 days",note:"Weight 33 lb (15 kg). Dose: 2 mg/kg a day, in 2 doses.",
+ mean:["Give 15 mg by mouth twice daily for 5 days","Give 15 mL by mouth twice daily for 5 days","Give 15 mg by mouth once daily for 10 days"],
+ qs:[["dose","How many mg a day is 2 mg/kg for him?",30,"mg","33 lb ÷ 2.2 = 15 kg. 2 mg/kg × 15 kg = 30 mg a day","Use the Dose by weight calculator"],["dose","How many mL make one 15 mg dose?",5,"mL","15 mg × 5 mL ÷ 15 mg = 5 mL","Use the Liquid dose volume calculator"],["qty","How many mL are needed for 5 days?",50,"mL","5 mL × 2 times a day × 5 days = 50 mL","mL per dose × doses per day × days"]],sold:[50,"mL",.25]},
+apap:{rx:"Hydrocodone/APAP 5/325 mg tab. 2 tabs PO q6h PRN back pain. Max 8 tabs/day",disp:"24 tablets",note:"APAP means acetaminophen.",
+ mean:["Take 2 tablets by mouth every 6 hours only if needed, and no more than 8 a day","Take 2 tablets by mouth every 6 hours, around the clock","Take 8 tablets by mouth at once if needed"],
+ qs:[["dose","He was also taking 6 Tylenol 650 mg caplets a day. How much acetaminophen would he get from both products?",6500,"mg","8 × 325 = 2,600 mg. 6 × 650 = 3,900 mg. Together: 6,500 mg a day","Use the Math calculator: (8 × 325) + (6 × 650)"],["dose","What is the most he could take per day, in MME?",40,"MME","8 tablets × 5 mg of hydrocodone = 40 mg. 40 × 1 = 40 MME","Use the Opioid MME calculator"]],sold:[24,"tablet",.3]},
+adhere:{rx:"Amlodipine/benazepril 5/20 mg cap. 1 cap PO daily",disp:"30 capsules",note:"His old pill: 3 fills of 30 days each in the last 180 days.",
+ mean:["Take 1 capsule by mouth once daily","Take 1 capsule by mouth every other day","Take 1 capsule by mouth twice daily"],
+ qs:[["days","What was his proportion of days covered (PDC) for the old pill?",50,"%","3 × 30 = 90 days covered. 90 ÷ 180 × 100 = 50%","Use the Days covered calculator"],["qty","How many capsules does he need for 90 days?",90,"capsules","1 capsule a day × 90 days = 90 capsules","Capsules per day × days"]],sold:[30,"capsule",.4]},
+dobut:{rx:"Dobutamine 500 mg in 250 mL D5W IV at 5 mcg/kg/min",given:"Weight 80 kg.",qs:[["dose","How many mg an hour does he need?",24,"mg/hour","5 mcg × 80 kg × 60 minutes = 24,000 mcg = 24 mg an hour","mcg/kg/min × kg × 60 ÷ 1,000"],["dose","How strong is the bag, in mg/mL?",2,"mg/mL","500 mg ÷ 250 mL = 2 mg/mL","mg ÷ mL"],["rate","What is the pump rate in mL/hour?",12,"mL/hour","24 mg an hour ÷ 2 mg/mL = 12 mL/hour","Use the Infusion rate calculator to check yourself"]]},
+vlevel:{rx:"Vancomycin levels after the last dose",given:"40 mg/L at 8 a.m. yesterday. 25 mg/L at 8 a.m. today. No dose in between. Use ln on the Math calculator.",qs:[["dose","What is the elimination rate constant (k), per hour? Round to 4 decimals.",.0196,"per hour","ln(40 ÷ 25) ÷ 24 hours = 0.47 ÷ 24 = 0.0196 per hour","k = ln(first level ÷ second level) ÷ hours between them",.0003],["dose","What is the half-life in hours?",35.4,"hours","0.693 ÷ 0.0196 = 35.4 hours","0.693 ÷ k",.6],["dose","How many hours from now until the level is 15 mg/L?",26.1,"hours","ln(25 ÷ 15) ÷ 0.0196 = 0.511 ÷ 0.0196 = 26.1 hours","ln(level now ÷ level you want) ÷ k",.6]]},
+tpa:{rx:"Alteplase 0.9 mg/kg IV: 10% as a bolus over 1 minute, the rest over 60 minutes. Maximum 90 mg",given:"Weight 62 kg. Mixed strength: 1 mg/mL.",qs:[["dose","What is the total dose?",55.8,"mg","0.9 mg/kg × 62 kg = 55.8 mg, which is under the 90 mg maximum","Use the Dose by weight calculator",.1],["dose","What is the bolus? Round to 1 decimal.",5.6,"mg","10% of 55.8 mg = 5.58 mg, rounded to 5.6 mg","Total × 0.1",.05],["rate","The rest runs over 60 minutes at 1 mg/mL. What is the pump rate in mL/hour?",50.2,"mL/hour","55.8 − 5.6 = 50.2 mg = 50.2 mL, given over 1 hour","Total − bolus",.1]]},
 patch:{rx:"Fentanyl 25 mcg/hour patch. Apply 1 patch q72h",disp:"10 patches",note:"Before this, she took oxycodone 10 mg PO q8h.",
  mean:["Put on 1 patch every 72 hours","Put on 1 patch every 72 minutes","Put on 1 patch each day for 72 days"],
  qs:[["dose","How many MME a day was her oxycodone?",45,"MME","10 mg × 3 doses = 30 mg a day. 30 × 1.5 = 45 MME","Use the Opioid MME calculator. Enter mg per day"],["qty","How many patches does she need for 30 days?",10,"patches","30 days ÷ 3 days = 10 patches","72 hours is 3 days"]],sold:[10,"patch",9.5]},
@@ -1964,6 +2078,12 @@ const calcSum=()=>{const a=S.pts.filter(p=>p.calc&&p.calc.first);return a.length
 
 /* One rule to remember from each case */
 const TAKE={
+pred:"Child's dose: is the mg/kg for each dose, or for the whole day?",
+apap:"Add up the acetaminophen from every product, over the counter too.",
+adhere:"Before you add a drug, check if the patient takes the one he has.",
+dobut:"mg per hour is not mL per hour. Divide by the bag strength.",
+vlevel:"Unstable kidneys: use two levels to time the next dose.",
+tpa:"Same drug, two doses. Match alteplase to the reason and the weight.",
 patch:"MME spots a mismatch. The drug's own label sets the patch dose.",
 pens:"Count the priming units, or the days' supply will be wrong.",
 shingles:"A normal creatinine can hide weak kidneys in a small, older patient.",
@@ -2072,7 +2192,7 @@ function validateBank(){
   Object.keys(CALC).forEach(k=>{if(!seen[k])bad.push("Calculation without a case: "+k)});
   return bad;
 }
-PHOTOS.pens=PHOTOS.ntg;PHOTOS.lowca=PHOTOS.propofol; // photos used twice
+PHOTOS.pens=PHOTOS.ntg;PHOTOS.lowca=PHOTOS.propofol;PHOTOS.pred=PHOTOS.amox;PHOTOS.apap=PHOTOS.statin;PHOTOS.adhere=PHOTOS.nitrate;PHOTOS.dobut=PHOTOS.norepi;PHOTOS.vlevel=PHOTOS.mening;PHOTOS.tpa=PHOTOS.succ; // photos used twice
 /* Joins cases, events and wording for each shift */
 const SHIFTS={
  retail:{title:"Retail shift",blurb:"A busy community pharmacy. People walk in with anything, and you never know what is next.",cases:RETAIL_CASES,events:RETAIL_EVENTS,
@@ -2088,7 +2208,7 @@ const nxText=c=>`${LEVELS[c.level]}. NAPLEX ${c.nx}: ${AREAS[c.nx]}`;
 /* Retail draws 5 random patients, always with 1 or 2 correct prescriptions */
 function retailCases(level){
   const pool=RETAIL_CASES.filter(c=>!level||c.level===level);let a,n;
-  const twin=Math.random()<.5?"pens":"ntg";{const i=pool.findIndex(c=>c.id===twin);if(i>=0&&pool.some(c=>c.id==="pens")&&pool.some(c=>c.id==="ntg"))pool.splice(i,1)} // these two share a photo
+  [["pens","ntg"],["pred","amox"],["apap","statin"],["adhere","nitrate"]].forEach(t=>{if(t.every(id=>pool.some(c=>c.id===id))){const out=t[Math.random()<.5?0:1];pool.splice(pool.findIndex(c=>c.id===out),1)}}); // each pair shares a photo
   do{a=shuffle(pool).slice(0,5);n=a.filter(c=>c.clean).length}while(pool.some(c=>c.clean)&&pool.length>5&&(n<1||n>2));
   return a;
 }
@@ -2187,7 +2307,7 @@ setInterval(()=>{tick(.5);
   if(S&&S.screen==="shift"&&S.active!==null&&!S.paused&&!document.hidden&&S.step!=="outcome"){const p=cur();p.sec=p.sec||{};p.sec[S.step]=(p.sec[S.step]||0)+.5;SAVE.n=(SAVE.n||0)+1;if(SAVE.n%10===0)SAVE.put()} // time per step; saved every 5 seconds
 },500);
 /* An unfinished shift is saved in this browser once a patient has been opened */
-const VERSION="December 31, 2026 (7)",SAVEV="December 28, 2026 (3)"; // change SAVEV only when old saved shifts would no longer work
+const VERSION="December 31, 2026 (8)",SAVEV="December 28, 2026 (3)"; // change SAVEV only when old saved shifts would no longer work
 const SAVE={key:"pharmacist-on-duty-shift",
  put(){if(!S||S.screen!=="shift"||!S.started)return;try{localStorage.setItem(this.key,JSON.stringify({v:SAVEV,s:S},(k,v)=>k==="c"&&v&&v.id&&v.rx?"@"+v.id:v))}catch(e){}},
  get(){try{let ok=true;const x=JSON.parse(localStorage.getItem(this.key),(k,v)=>{if(k==="c"&&typeof v==="string"&&v[0]==="@"){const c=ALL.find(c=>c.id===v.slice(1));if(!c)ok=false;return c}return v});return x&&x.v===SAVEV&&ok?x.s:null}catch(e){return null}},
@@ -2569,7 +2689,7 @@ const TOOLS={
  phe:{t:"Corrected phenytoin",f:[["m","Total phenytoin level","mcg/mL"],["b","Albumin","g/dL"],["r","CrCl below 10, or dialysis?",["No","Yes"]]],go:v=>{const k=v.r==="Yes"?.1:.2;return [`${n1(v.m/(k*v.b+.1))} mcg/mL`,`${n1(v.m,2)} ÷ (${k} × ${n1(v.b,2)} + 0.1). This is an estimate. A free level is more exact.`]}},
  rate:{t:"Infusion rate",f:[["d","Dose ordered","number"],["u","Dose unit",["mcg/kg/min","mcg/min","mg/hour","units/kg/hour","units/hour"]],["w","Weight","kg (only for doses per kg)",1],["m","Drug in the bag","mg or units"],["v","Bag volume","mL"]],go:v=>{const kg=/kg/.test(v.u),mc=/mcg/.test(v.u),h=v.d*(kg?v.w:1)*(mc?60/1000:1),un=mc?"mg":v.u.split("/")[0];return [`${n1(h*v.v/v.m)} mL/hour`,`${kg||mc?`${n1(v.d,3)}${kg?` × ${n1(v.w,2)} kg`:""}${mc?" × 60 min ÷ 1,000":""} = ${n1(h,2)} ${un}/hour. `:""}${n1(h,2)} ÷ (${n1(v.m)} ${un} in ${n1(v.v)} mL)`]},ok:v=>!/kg/.test(v.u)||v.w>0}
 };
-const TOOLCASES={retail:["patch","pens","opioid","backorder"],hospital:["shingles","tobra","lowca","pdc","enox","phenytoin"]};
+const TOOLCASES={retail:["patch","pens","opioid","backorder","pred","apap","adhere"],hospital:["shingles","tobra","lowca","pdc","enox","phenytoin","dobut","vlevel","tpa"]};
 const toolOf=()=>S.tool||(S.tool={open:false,id:"",v:{}});
 function toolOut(){
   const t=toolOf(),T=TOOLS[t.id];if(!T)return "";
